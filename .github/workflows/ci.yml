@@ -7,7 +7,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
 
 concurrency:
   group: ext-ci-${{ github.ref }}
@@ -43,6 +44,100 @@ jobs:
 
       - name: Run real Chromium MV3 extension E2E suite
         run: npm run test:e2e
+
+      - name: Upload E2E visual screenshot gallery artifact
+        if: always() && hashFiles('e2e-screenshots/manifest.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-visual-screenshots
+          path: e2e-screenshots/
+          retention-days: 14
+
+      - name: Publish E2E screenshots to e2e-previews branch
+        id: publish_screenshots
+        if: >-
+          success() &&
+          (github.event_name == 'push' ||
+            github.event_name == 'workflow_dispatch' ||
+            (github.event_name == 'pull_request' &&
+              github.event.pull_request.head.repo.full_name == github.repository))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            TARGET_DIR="pr-${{ github.event.pull_request.number }}"
+          else
+            TARGET_DIR="latest"
+          fi
+
+          WORK_DIR="$(mktemp -d)"
+          if git ls-remote --exit-code --heads origin e2e-previews >/dev/null 2>&1; then
+            git clone --depth 1 --branch e2e-previews "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$WORK_DIR"
+          else
+            git init "$WORK_DIR"
+            git -C "$WORK_DIR" checkout --orphan e2e-previews
+            git -C "$WORK_DIR" remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          fi
+
+          rm -rf "${WORK_DIR:?}/${TARGET_DIR}"
+          mkdir -p "${WORK_DIR}/${TARGET_DIR}"
+          cp -R e2e-screenshots/. "${WORK_DIR}/${TARGET_DIR}/"
+
+          git -C "$WORK_DIR" config user.name "github-actions[bot]"
+          git -C "$WORK_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$WORK_DIR" add -A
+
+          if ! git -C "$WORK_DIR" diff --cached --quiet; then
+            git -C "$WORK_DIR" commit -m "chore(ci): update E2E screenshots (${TARGET_DIR} @ ${GITHUB_SHA::7})"
+            git -C "$WORK_DIR" push origin HEAD:e2e-previews || {
+              git -C "$WORK_DIR" fetch --depth 1 origin e2e-previews
+              git -C "$WORK_DIR" rebase origin/e2e-previews
+              git -C "$WORK_DIR" push origin HEAD:e2e-previews
+            }
+          fi
+
+          PREVIEW_SHA="$(git -C "$WORK_DIR" rev-parse HEAD)"
+          BASE_URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${PREVIEW_SHA}/${TARGET_DIR}"
+          echo "base_url=${BASE_URL}" >> "$GITHUB_OUTPUT"
+          echo "target_dir=${TARGET_DIR}" >> "$GITHUB_OUTPUT"
+
+      - name: Render E2E visual gallery into GitHub Actions Summary
+        if: success() && hashFiles('e2e-screenshots/manifest.json') != ''
+        run: |
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          if [ -n "${{ steps.publish_screenshots.outputs.base_url }}" ]; then
+            node scripts/render-e2e-summary.mjs \
+              --base-url "${{ steps.publish_screenshots.outputs.base_url }}" \
+              --commit "${GITHUB_SHA}" \
+              --run-url "${RUN_URL}" \
+              --out "${RUNNER_TEMP}/e2e-summary.md"
+          else
+            node scripts/render-e2e-summary.mjs \
+              --commit "${GITHUB_SHA}" \
+              --run-url "${RUN_URL}" \
+              --out "${RUNNER_TEMP}/e2e-summary.md"
+          fi
+          cat "${RUNNER_TEMP}/e2e-summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post or update sticky E2E screenshot gallery comment on PR
+        if: >-
+          success() &&
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          steps.publish_screenshots.outputs.base_url != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          EXISTING_ID="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+            --jq '.[] | select(.body | contains("<!-- 23verify-e2e-screenshots -->")) | .id' | head -n 1)"
+          if [ -n "$EXISTING_ID" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${EXISTING_ID}" \
+              -F body=@"${RUNNER_TEMP}/e2e-summary.md" >/dev/null
+          else
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+              -F body=@"${RUNNER_TEMP}/e2e-summary.md" >/dev/null
+          fi
 
       - name: Pack production Chrome Web Store / Edge Add-ons bundle
         run: npm run pack

@@ -1,0 +1,33 @@
+name: Cleanup Closed PR E2E Screenshots
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Remove closed PR folder from e2e-previews branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! git ls-remote --exit-code --heads "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" e2e-previews >/dev/null 2>&1; then
+            exit 0
+          fi
+          WORK_DIR="$(mktemp -d)"
+          git clone --depth 1 --branch e2e-previews "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$WORK_DIR"
+          TARGET="pr-${{ github.event.pull_request.number }}"
+          if [ -d "${WORK_DIR}/${TARGET}" ]; then
+            rm -rf "${WORK_DIR:?}/${TARGET}"
+            git -C "$WORK_DIR" config user.name "github-actions[bot]"
+            git -C "$WORK_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$WORK_DIR" add -A
+            git -C "$WORK_DIR" commit -m "chore(ci): remove closed PR screenshots (${TARGET})"
+            git -C "$WORK_DIR" push origin HEAD:e2e-previews
+          fi

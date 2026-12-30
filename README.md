@@ -45,8 +45,10 @@ Technicians sign in once via **Sign in with 23Verify™** (23Pass™ / Google / 
 ```bash
 npm run typecheck   # Strict TypeScript check for src/ and tests/
 npm test            # Vitest unit, manifest invariant, and production zip verification tests
-npm run test:e2e    # Real Chromium Playwright E2E tests (loads unpacked MV3 dist/ + service worker)
+npm run test:e2e    # Real Chromium Playwright E2E tests + visual screenshot gallery (e2e-screenshots/index.html)
 ```
+
+Every pull request automatically publishes an inline **E2E Visual Verification** screenshot gallery comment (plus a GitHub Actions Job Summary and downloadable `e2e-visual-screenshots` HTML gallery artifact) so reviewers can inspect every tested Side Panel state directly on GitHub.
 
 ## Package for Chrome Web Store & Edge Add-ons
 
