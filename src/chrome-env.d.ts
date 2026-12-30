@@ -39,6 +39,7 @@ declare namespace chrome {
       path?: string;
       enabled?: boolean;
     }): Promise<void>;
+    function open(options: { tabId?: number; windowId?: number }): Promise<void>;
   }
 
   namespace tabs {
@@ -92,5 +93,36 @@ declare namespace chrome {
   namespace permissions {
     function contains(permissions: { origins?: string[]; permissions?: string[] }): Promise<boolean>;
     function request(permissions: { origins?: string[]; permissions?: string[] }): Promise<boolean>;
+  }
+
+  namespace scripting {
+    interface InjectionResult<T = unknown> {
+      frameId: number;
+      result?: T;
+    }
+    function executeScript<T = unknown>(injection: {
+      target: { tabId: number; allFrames?: boolean };
+      func: () => T;
+    }): Promise<InjectionResult<T>[]>;
+  }
+
+  namespace contextMenus {
+    interface CreateProperties {
+      id: string;
+      title: string;
+      contexts?: string[];
+    }
+    interface OnClickData {
+      menuItemId: string | number;
+      selectionText?: string;
+      pageUrl?: string;
+    }
+    function create(createProperties: CreateProperties, callback?: () => void): void;
+    function removeAll(callback?: () => void): Promise<void> | void;
+    const onClicked: runtime.RuntimeEvent<(info: OnClickData, tab?: tabs.Tab) => void>;
+  }
+
+  namespace commands {
+    const onCommand: runtime.RuntimeEvent<(command: string, tab?: tabs.Tab) => void>;
   }
 }

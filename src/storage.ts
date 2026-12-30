@@ -52,7 +52,8 @@ function readString(obj: Record<string, unknown> | null | undefined, key: string
 export async function loadExtensionConfig(): Promise<ExtensionConfig> {
   let managed: Record<string, unknown> = {};
   try {
-    managed = (await chrome.storage.managed.get(['appOrigin', 'orgSlug'])) ?? {};
+    managed =
+      (await chrome.storage.managed.get(['appOrigin', 'orgSlug', 'allowQuickStartTabRead'])) ?? {};
   } catch {
     managed = {};
   }
@@ -73,6 +74,10 @@ export async function loadExtensionConfig(): Promise<ExtensionConfig> {
 
   const managedOrigin = readString(managed, 'appOrigin');
   const managedOrgSlug = readString(managed, 'orgSlug');
+  const hasManagedQuickStart = typeof managed.allowQuickStartTabRead === 'boolean';
+  const allowQuickStartTabRead = hasManagedQuickStart
+    ? (managed.allowQuickStartTabRead as boolean)
+    : true;
 
   const localOrigin = readString(local, 'appOrigin');
   const localOrgSlug = readString(local, 'orgSlug');
@@ -86,9 +91,11 @@ export async function loadExtensionConfig(): Promise<ExtensionConfig> {
     extensionToken: localExtensionToken,
     userDisplayName: localUserDisplayName,
     userEmail: localUserEmail,
+    allowQuickStartTabRead,
     managedFields: {
       appOrigin: Boolean(managedOrigin),
       orgSlug: Boolean(managedOrgSlug),
+      allowQuickStartTabRead: hasManagedQuickStart,
     },
   };
 }
@@ -167,6 +174,32 @@ export async function ensureOriginHostPermission(origin: string): Promise<boolea
   const normalized = normalizeVerifyAppOrigin(origin);
   if (normalized === DEFAULT_VERIFY_ORIGIN) return true;
   const pattern = `${normalized}/*`;
+  try {
+    const already = await chrome.permissions.contains({ origins: [pattern] });
+    if (already) return true;
+    return await chrome.permissions.request({ origins: [pattern] });
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Requests optional host permission scoped strictly to a single HTTPS hostname
+ * (never `<all_urls>`) so technicians can opt in to Quick Start on one PSA tenant.
+ */
+export async function requestQuickStartHostPermission(rawOrigin: string): Promise<boolean> {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawOrigin);
+  } catch {
+    return false;
+  }
+  const host = parsed.hostname.toLowerCase();
+  const isLoopback = host === 'localhost' || host === '127.0.0.1';
+  if (parsed.protocol !== 'https:' && !(isLoopback && parsed.protocol === 'http:')) {
+    return false;
+  }
+  const pattern = `${parsed.origin}/*`;
   try {
     const already = await chrome.permissions.contains({ origins: [pattern] });
     if (already) return true;

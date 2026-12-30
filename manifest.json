@@ -2,9 +2,9 @@
   "manifest_version": 3,
   "name": "23Verify™ PSA Side Panel",
   "short_name": "23Verify",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minimum_chrome_version": "116",
-  "description": "Zero-phishing spoken-code caller & BSB verification docked beside Syncro MSP tickets. Powered by 23Pass™. Zero DOM scraping.",
+  "description": "Zero-phishing spoken-code caller, BSB & patient verification beside Syncro MSP or any web PSA via Quick Start. Powered by 23Pass™.",
   "homepage_url": "https://www.23verify.com.au/docs#psa-pods",
   "icons": {
     "16": "icons/icon-16.png",
@@ -30,13 +30,26 @@
   },
   "permissions": [
     "sidePanel",
-    "storage"
+    "storage",
+    "activeTab",
+    "scripting",
+    "contextMenus"
   ],
+  "commands": {
+    "quick-start-read": {
+      "suggested_key": {
+        "default": "Alt+Shift+V",
+        "mac": "Alt+Shift+V"
+      },
+      "description": "Read caller and ticket details from the active tab into 23Verify™ Quick Start"
+    }
+  },
   "host_permissions": [
     "https://www.23verify.com.au/*",
     "https://*.syncromsp.com/*"
   ],
   "optional_host_permissions": [
+    "https://*/*",
     "https://dev.23verify.com.au/*",
     "http://localhost/*",
     "http://127.0.0.1/*"

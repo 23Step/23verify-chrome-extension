@@ -447,9 +447,14 @@ describe('23Verify™ Chrome & Edge MV3 Extension — Unit & Security Invariants
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.version).toBe(pkg.version);
     expect(manifest.minimum_chrome_version).toBe('116');
-    expect(manifest.permissions).toEqual(['sidePanel', 'storage']);
+    expect(manifest.permissions).toEqual([
+      'sidePanel',
+      'storage',
+      'activeTab',
+      'scripting',
+      'contextMenus',
+    ]);
     expect(manifest.permissions).not.toContain('tabs');
-    expect(manifest.permissions).not.toContain('scripting');
     expect(manifest.content_scripts).toBeUndefined();
     expect(manifest.host_permissions).toEqual([
       'https://www.23verify.com.au/*',
@@ -461,7 +466,11 @@ describe('23Verify™ Chrome & Edge MV3 Extension — Unit & Security Invariants
     const schema = JSON.parse(
       fs.readFileSync(path.join(extRoot, 'managed-schema.json'), 'utf8'),
     ) as { properties: Record<string, unknown> };
-    expect(Object.keys(schema.properties)).toEqual(['appOrigin', 'orgSlug']);
+    expect(Object.keys(schema.properties)).toEqual([
+      'appOrigin',
+      'orgSlug',
+      'allowQuickStartTabRead',
+    ]);
 
     for (const relIconPath of Object.values(manifest.icons)) {
       const fullIconPath = path.join(extRoot, 'public', relIconPath);
@@ -519,7 +528,9 @@ describe('23Verify™ Chrome & Edge MV3 Extension — Unit & Security Invariants
       'https://www.23verify.com.au/*',
       'https://*.syncromsp.com/*',
     ]);
-    expect(packedManifest.optional_host_permissions).toBeUndefined();
+    // Store package keeps only clean optional https://*/* for per-host Quick Start opt-in
+    // and strips all dev/localhost origins
+    expect(packedManifest.optional_host_permissions).toEqual(['https://*/*']);
 
     const expectedSha = crypto.createHash('sha256').update(fs.readFileSync(zipPath)).digest('hex');
     const recordedSha = fs.readFileSync(shaPath, 'utf8').trim().split(/\s+/)[0];

@@ -318,18 +318,84 @@ test.describe('23Verify™ MV3 Side Panel Extension — Real Chromium E2E', () =
     // 10. Verify Bug Tracking Trace popover displays version, correlation ID & server Request ID
     await panel.locator('#btn-cid-trigger').click();
     await expect(panel.locator('#cid-popover')).toBeVisible();
-    await expect(panel.locator('#cid-pop-ver')).toContainText('v1.1.0');
+    await expect(panel.locator('#cid-pop-ver')).toContainText('v1.2.0');
     await expect(panel.locator('#cid-meta-req-id')).toContainText('v23_');
     await captureStep(
       panel,
       'bug-trace-popover',
       'Bug Tracking Trace Popover',
-      'Exposes extension version (v1.1.0), 6-char Correlation ID, and last server Request ID.',
+      'Exposes extension version (v1.2.0), 6-char Correlation ID, and last server Request ID.',
     );
     await panel.locator('#btn-cid-close').click();
 
-    // 11. Verify ticket switch to Ticket #4099 loads new Syncro customer context cleanly
+    // 11. Phase C: Clean-Room Quick Start on an unconnected SuperOps PSA tab (with APP 9 Redaction Firewall)
     await panel.locator('#tab-ticket').click();
+    // Clear manual Syncro override so Quick Start bar activates for non-Syncro tabs
+    await panel.locator('#btn-toggle-manual-ticket').click();
+    await panel.locator('#input-manual-ticket-id').fill('');
+    await panel.locator('#form-manual-ticket button[type="submit"]').click();
+    await expect(panel.locator('#qs-bar')).toBeVisible();
+
+    // Open realistic mock SuperOps ticket page containing caller details + decoy password, Medicare & TFN
+    const superOpsPage = await context.newPage();
+    await superOpsPage.goto(`${mockServer.origin}/mock-psa/superops/tickets/SUP-8421`);
+    await expect(superOpsPage.locator('h1')).toContainText('SUP-8421');
+
+    await panel.bringToFront();
+    await panel.locator('#btn-qs-read-tab').click();
+
+    await expect(panel.locator('#ticket-badge')).toContainText('Quick Start · SuperOps (SUP-8421)');
+    await expect(panel.locator('#input-external-ref')).toHaveValue('SUP-8421');
+    await expect(panel.locator('#input-caller-name')).toHaveValue('Sarah Jenkins');
+    await expect(panel.locator('#input-caller-email')).toHaveValue(
+      'sarah.jenkins@bayside-dental.com.au',
+    );
+    await expect(panel.locator('#input-caller-mobile')).toHaveValue('0438 221 904');
+    await expect(panel.locator('#qs-redaction-pill')).toContainText(
+      /2 sensitive IDs stripped locally \(APP 9\)/i,
+    );
+    await expect(panel.locator('#qs-alt-chips')).toContainText(
+      'Use accounts@bayside-dental.com.au',
+    );
+    await captureStep(
+      panel,
+      'quick-start-superops-prefill',
+      'Quick Start Pre-fill (SuperOps + APP 9 Redaction)',
+      'Click-only tab read extracted Sarah Jenkins & SUP-8421 while stripping TFN/Medicare/password locally.',
+    );
+
+    // Clicking an alternate email pill swaps caller email cleanly
+    await panel
+      .locator('#qs-alt-chips button', { hasText: 'accounts@bayside-dental.com.au' })
+      .click();
+    await expect(panel.locator('#input-caller-email')).toHaveValue(
+      'accounts@bayside-dental.com.au',
+    );
+
+    // 12. Phase C Tier 0: Zero-Permission Smart Paste extracts ticket signature locally
+    await panel.locator('#btn-qs-smart-paste').click();
+    await expect(panel.locator('#qs-paste-drawer')).toBeVisible();
+    await panel.locator('#input-qs-paste').fill(
+      `Ticket INC0049210 — Entra ID MFA Reset\nFrom: David Chen\nCompany: Metro Legal Advisory\nEmail: david.chen@metro-legal.com.au\nMobile: +61 419 882 310\nTFN: 123 456 782`,
+    );
+    await panel.locator('#btn-qs-apply-paste').click();
+    await expect(panel.locator('#ticket-badge')).toContainText('Quick Start · Smart Paste (INC0049210)');
+    await expect(panel.locator('#input-external-ref')).toHaveValue('INC0049210');
+    await expect(panel.locator('#input-caller-name')).toHaveValue('David Chen');
+    await expect(panel.locator('#input-caller-email')).toHaveValue('david.chen@metro-legal.com.au');
+    await expect(panel.locator('#input-caller-mobile')).toHaveValue('0419 882 310');
+    await expect(panel.locator('#qs-redaction-pill')).toContainText(
+      /1 sensitive ID stripped locally \(APP 9\)/i,
+    );
+    await captureStep(
+      panel,
+      'quick-start-smart-paste',
+      'Quick Start Smart Paste (Zero Permissions)',
+      'Pasted ticket signature extracted David Chen & INC0049210 locally with TFN redacted (APP 9).',
+    );
+    await superOpsPage.close();
+
+    // 13. Verify ticket switch to Syncro Ticket #4099 loads Syncro customer context cleanly
     await ticketPage.bringToFront();
     await ticketPage.goto(`${mockServer.origin}/syncro/tickets/4099`);
     await expect(ticketPage.locator('h1')).toContainText('Syncro Ticket #4099');
@@ -340,7 +406,7 @@ test.describe('23Verify™ MV3 Side Panel Extension — Real Chromium E2E', () =
     await expect(panel.locator('#ticket-company')).toContainText('Harbour Civil Group');
     await expect(panel.locator('#input-caller-name')).toHaveValue('Liam Accounts');
 
-    // 12. Sign out revokes server session and clears local storage
+    // 14. Sign out revokes server session and clears local storage
     await panel.locator('#btn-settings').click();
     await expect(panel.locator('#view-settings')).toBeVisible();
     await panel.locator('#btn-sign-out').click();

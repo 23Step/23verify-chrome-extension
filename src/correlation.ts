@@ -3,7 +3,7 @@ export const SHORT_CORRELATION_ID_LENGTH = 6;
 export const VERIFY23_CORRELATION_STORAGE_KEY = 'verify23_cid';
 export const VERIFY23_CORRELATION_HEADER = 'X-23Verify-Correlation-Id';
 export const VERIFY23_REQUEST_ID_HEADER = 'X-23Verify-Request-Id';
-export const EXTENSION_FALLBACK_VERSION = '1.1.0';
+export const EXTENSION_FALLBACK_VERSION = '1.2.0';
 
 const SHORT_CORRELATION_ID_RE = /^[A-HJ-NP-Z2-9]{6}$/;
 

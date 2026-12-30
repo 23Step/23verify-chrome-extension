@@ -170,6 +170,40 @@ export async function startMockVerifyServer(): Promise<MockVerifyServerHandle> {
       return;
     }
 
+    // Mock Unconnected SuperOps PSA Ticket page (used to test Phase C Clean-Room Quick Start + APP 9 Firewall)
+    if (method === 'GET' && url.pathname === '/mock-psa/superops/tickets/SUP-8421') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(`<!doctype html>
+<html lang="en">
+  <head><title>SUP-8421 — Payroll Bank Account Update | SuperOps</title></head>
+  <body>
+    <header>
+      <span>Signed in agent: <a href="mailto:alex@harbour-msp.com.au">alex@harbour-msp.com.au</a></span>
+    </header>
+    <main>
+      <h1>SUP-8421 — Payroll Bank Account Update</h1>
+      <dl>
+        <dt>Requester</dt><dd>Sarah Jenkins</dd>
+        <dt>Company</dt><dd>Bayside Dental Clinic</dd>
+      </dl>
+      <p>
+        Primary: <a href="mailto:sarah.jenkins@bayside-dental.com.au">sarah.jenkins@bayside-dental.com.au</a><br/>
+        Billing CC: <a href="mailto:accounts@bayside-dental.com.au">accounts@bayside-dental.com.au</a><br/>
+        Mobile: <a href="tel:0438 221 904">0438 221 904</a>
+      </p>
+      <form>
+        <label for="decoy-pw">Admin Password</label>
+        <input id="decoy-pw" type="password" name="password" value="DoNotReadSecret99!" />
+      </form>
+      <section>
+        <p>Caller pasted sensitive IDs in ticket note: Medicare 2428 12344 1 and TFN 123 456 782 (must be redacted locally).</p>
+      </section>
+    </main>
+  </body>
+</html>`);
+      return;
+    }
+
     // Mock 1-click OAuth2 approval web page opened by chrome.tabs.create()
     if (method === 'GET' && url.pathname === '/embed/extension-auth') {
       const handoffId = url.searchParams.get('handoff') ?? '';
@@ -458,7 +492,7 @@ export async function startMockVerifyServer(): Promise<MockVerifyServerHandle> {
         created_by_user_id: 'usr_alex',
         created_by_name: 'Alex Morgan',
         created_by_email: 'alex@harbour-msp.com.au',
-        psa_provider: body.psa_provider ? String(body.psa_provider) : 'syncro',
+        psa_provider: body.psa_provider ? String(body.psa_provider) : null,
         psa_ticket_id: body.psa_ticket_id ? String(body.psa_ticket_id) : null,
         psa_note_posted_at: null,
       };

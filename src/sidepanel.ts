@@ -30,6 +30,7 @@ import {
   normalizeAustralianMedicareNumber,
 } from './medicare.js';
 import { detectPsaContextFromUrl, isSameDetectedContext } from './psa-url-detector.js';
+import { parseQuickStartFromClipboardText } from './quick-start-extractor.js';
 import {
   COMPOSE_SELECTION_SENTINEL,
   buildOrgSessionKey,
@@ -52,6 +53,7 @@ import {
   loadExtensionConfig,
   loadExtensionSessionState,
   normalizeVerifyAppOrigin,
+  requestQuickStartHostPermission,
   saveExtensionSessionState,
   saveLocalExtensionConfig,
 } from './storage.js';
@@ -73,6 +75,8 @@ import {
   type PodRequestListSummary,
   type PsaDetectedContext,
   type PsaPodTicketContextDto,
+  type QuickStartReadResponse,
+  type QuickStartSnapshot,
   type SurfaceChallengeCatalogDto,
   type SurfaceChallengeOption,
   type VerifyRequestCustomField,
@@ -138,6 +142,7 @@ function byId<T extends HTMLElement>(id: string): T {
 const el = {
   cidWrap: byId<HTMLDivElement>('cid-wrap'),
   btnCidTrigger: byId<HTMLButtonElement>('btn-cid-trigger'),
+  headerPsaPill: byId<HTMLSpanElement>('header-psa-pill'),
   cidTriggerVer: byId<HTMLSpanElement>('cid-trigger-ver'),
   cidTriggerCode: byId<HTMLSpanElement>('cid-trigger-code'),
   cidPopover: byId<HTMLDivElement>('cid-popover'),
@@ -205,6 +210,25 @@ const el = {
   lifecycleStrip: byId<HTMLDivElement>('lifecycle-strip'),
   ticketWarning: byId<HTMLDivElement>('ticket-warning'),
 
+  qsBar: byId<HTMLDivElement>('qs-bar'),
+  qsHintText: byId<HTMLSpanElement>('qs-hint-text'),
+  btnQsReadTab: byId<HTMLButtonElement>('btn-qs-read-tab'),
+  btnQsSmartPaste: byId<HTMLButtonElement>('btn-qs-smart-paste'),
+  qsPolicyDisabled: byId<HTMLDivElement>('qs-policy-disabled'),
+  qsPermissionBox: byId<HTMLDivElement>('qs-permission-box'),
+  qsPermissionText: byId<HTMLDivElement>('qs-permission-text'),
+  btnQsGrantOrigin: byId<HTMLButtonElement>('btn-qs-grant-origin'),
+  btnQsDismissPerm: byId<HTMLButtonElement>('btn-qs-dismiss-perm'),
+  qsPasteDrawer: byId<HTMLDivElement>('qs-paste-drawer'),
+  inputQsPaste: byId<HTMLTextAreaElement>('input-qs-paste'),
+  btnQsApplyPaste: byId<HTMLButtonElement>('btn-qs-apply-paste'),
+  btnQsCancelPaste: byId<HTMLButtonElement>('btn-qs-cancel-paste'),
+  qsPrefillBanner: byId<HTMLDivElement>('qs-prefill-banner'),
+  qsPrefillSummary: byId<HTMLSpanElement>('qs-prefill-summary'),
+  btnQsClear: byId<HTMLButtonElement>('btn-qs-clear'),
+  qsRedactionPill: byId<HTMLDivElement>('qs-redaction-pill'),
+  qsAltChips: byId<HTMLDivElement>('qs-alt-chips'),
+
   cardTicketChecks: byId<HTMLElement>('card-ticket-checks'),
   ticketChecksHeading: byId<HTMLSpanElement>('ticket-checks-heading'),
   ticketChecksSummary: byId<HTMLSpanElement>('ticket-checks-summary'),
@@ -220,6 +244,8 @@ const el = {
   fieldActionSummary: byId<HTMLLabelElement>('field-action-summary'),
   labelActionSummary: byId<HTMLSpanElement>('label-action-summary'),
   inputActionSummary: byId<HTMLInputElement>('input-action-summary'),
+  fieldExternalRef: byId<HTMLLabelElement>('field-external-ref'),
+  inputExternalRef: byId<HTMLInputElement>('input-external-ref'),
   fieldCallerName: byId<HTMLLabelElement>('field-caller-name'),
   labelCallerName: byId<HTMLSpanElement>('label-caller-name'),
   inputCallerName: byId<HTMLInputElement>('input-caller-name'),
@@ -392,6 +418,10 @@ interface SidePanelState {
   historyRetention: PodHistoryRetentionMeta | null;
   historyPage: number;
   historyLoadedOnce: boolean;
+  quickStartSnapshot: QuickStartSnapshot | null;
+  quickStartPasteOpen: boolean;
+  quickStartPendingOrigin: string | null;
+  quickStartPermissionMsg: string | null;
 }
 
 const state: SidePanelState = {
@@ -401,7 +431,8 @@ const state: SidePanelState = {
     extensionToken: '',
     userDisplayName: '',
     userEmail: '',
-    managedFields: { appOrigin: false, orgSlug: false },
+    allowQuickStartTabRead: true,
+    managedFields: { appOrigin: false, orgSlug: false, allowQuickStartTabRead: false },
   },
   settingsOpen: false,
   activeTab: 'ticket',
@@ -442,6 +473,10 @@ const state: SidePanelState = {
   historyRetention: null,
   historyPage: 1,
   historyLoadedOnce: false,
+  quickStartSnapshot: null,
+  quickStartPasteOpen: false,
+  quickStartPendingOrigin: null,
+  quickStartPermissionMsg: null,
 };
 
 let pollTimer: number | null = null;
@@ -1793,13 +1828,31 @@ function render(): void {
     el.callerAvatar.textContent = 'SY';
     el.ticketBadge.textContent = `Connected to ${state.detectedContext.subdomain}.syncromsp.com`;
     el.ticketCompany.textContent = 'Open a Syncro ticket to auto-fill, or click Lookup ID.';
+  } else if (state.quickStartSnapshot) {
+    const snap = state.quickStartSnapshot;
+    const refPart = snap.ticketRef ? ` (${snap.ticketRef})` : '';
+    const sourceLabel =
+      snap.source === 'clipboard' ? 'Smart Paste' : snap.host || snap.psaLabel;
+    el.callerAvatar.textContent = computeInitials(snap.callerName || snap.psaLabel, 'QS');
+    el.ticketBadge.textContent = `Quick Start · ${snap.psaLabel}${refPart}`;
+    el.ticketCompany.textContent = snap.companyName
+      ? `${snap.companyName} · ${sourceLabel}`
+      : sourceLabel;
   } else {
     el.callerAvatar.textContent = '23';
     el.ticketBadge.textContent = 'No Syncro ticket detected in active tab';
-    el.ticketCompany.textContent = 'Open a Syncro ticket tab or run a standalone check below.';
+    el.ticketCompany.textContent = 'Use Quick Start below for any PSA / CRM, or Lookup ID for Syncro.';
   }
 
-  const lifecycleText = buildLifecycleStripText();
+  el.headerPsaPill.textContent = effectiveTicket
+    ? 'Syncro'
+    : state.quickStartSnapshot
+      ? state.quickStartSnapshot.psaLabel
+      : 'Syncro · Quick Start';
+
+  renderQuickStartBar();
+
+  const lifecycleText = effectiveTicket ? buildLifecycleStripText() : null;
   if (lifecycleText) {
     el.lifecycleStrip.textContent = lifecycleText;
     el.lifecycleStrip.classList.remove('is-hidden');
@@ -1823,9 +1876,10 @@ function render(): void {
 
   if (!state.loading && !state.activeRequest && state.activeTab === 'ticket') {
     renderKindTabs();
-    el.composerFootnote.textContent = state.caps?.native_psa_connected
-      ? `Zero raw PII stored · Syncro private note auto-post: ${state.caps.auto_post_notes ? 'ON' : 'Manual'}`
-      : 'Zero raw PII stored · Copy Receipt Note ready on completion';
+    el.composerFootnote.textContent =
+      effectiveTicket && state.caps?.native_psa_connected
+        ? `Zero raw PII stored · Syncro private note auto-post: ${state.caps.auto_post_notes ? 'ON' : 'Manual'}`
+        : 'Zero raw PII stored · 1-click Copy Receipt Note ready on completion';
   }
 
   if (!state.loading && state.activeRequest) {
@@ -2598,6 +2652,10 @@ el.btnSignOut.addEventListener('click', () => {
       state.caps = null;
       state.ticketCtx = null;
       state.bsbScreen = null;
+      state.quickStartSnapshot = null;
+      state.quickStartPasteOpen = false;
+      state.quickStartPendingOrigin = null;
+      state.quickStartPermissionMsg = null;
       state.settingsOpen = true;
       setNotice('Signed out of 23Verify™.');
       render();
@@ -2659,6 +2717,10 @@ el.formManualTicket.addEventListener('submit', (e) => {
     return;
   }
   state.manualTicketId = cleanId || null;
+  if (cleanId) {
+    state.quickStartSnapshot = null;
+    state.quickStartPasteOpen = false;
+  }
   persistCurrentSession();
   el.formManualTicket.classList.add('is-hidden');
   void refreshPodContext();
@@ -2790,6 +2852,7 @@ el.formCompose.addEventListener('submit', (e) => {
       .filter((f) => f.label.length > 0 && f.value.length > 0);
   }
 
+  const quickStartRef = !effectiveTicket ? el.inputExternalRef.value.trim() : '';
   const payload: Record<string, unknown> = {
     kind: activeOpt.kind,
     ...(activeOpt.type === 'custom' ? { challenge_template_id: activeOpt.id } : {}),
@@ -2797,19 +2860,22 @@ el.formCompose.addEventListener('submit', (e) => {
       el.inputActionSummary.value.trim() ||
       (activeOpt.kind === 'patient_verify'
         ? 'Verify patient identity & Medicare card'
-        : 'Verify caller identity on Syncro ticket'),
+        : quickStartRef
+          ? `Verify caller identity — Ref ${quickStartRef}`
+          : 'Verify caller identity on Syncro ticket'),
     required_strength: strength,
     expires_in_minutes:
       activeOpt.type === 'custom' && activeOpt.expires_in_minutes
         ? activeOpt.expires_in_minutes
         : 30,
-    psa_provider: 'syncro',
-    ...(effectiveTicket ? { psa_ticket_id: effectiveTicket } : {}),
+    ...(effectiveTicket ? { psa_provider: 'syncro', psa_ticket_id: effectiveTicket } : {}),
     ...(state.ticketCtx?.ticket_number
       ? { external_ref: state.ticketCtx.ticket_number }
       : effectiveTicket
         ? { external_ref: `SYNCRO#${effectiveTicket}` }
-        : {}),
+        : quickStartRef
+          ? { external_ref: quickStartRef }
+          : {}),
     ...(callerNameMode !== 'hidden' && callerName ? { recipient_label: callerName } : {}),
     ...(callerNameMode !== 'hidden' && state.caps?.can_blind_crm_match && callerName
       ? { expected_full_name: callerName }
@@ -3075,11 +3141,245 @@ el.formDispatchSms.addEventListener('submit', (e) => {
   })();
 });
 
+// ==================== PHASE C: QUICK START CONTROLLERS ====================
+
+function renderQuickStartBar(): void {
+  const effectiveTicket = getEffectiveTicketId();
+  const showQuickStart = !effectiveTicket;
+  el.qsBar.classList.toggle('is-hidden', !showQuickStart);
+  el.fieldExternalRef.classList.toggle('is-hidden', !showQuickStart);
+  if (!showQuickStart) return;
+
+  const tabReadAllowed = state.config.allowQuickStartTabRead;
+  el.btnQsReadTab.classList.toggle('is-hidden', !tabReadAllowed);
+  el.qsPolicyDisabled.classList.toggle('is-hidden', tabReadAllowed);
+  el.qsHintText.textContent = tabReadAllowed
+    ? 'Any PSA / CRM · Alt+Shift+V or Right-click'
+    : 'Smart Paste & manual mode';
+
+  if (state.quickStartPermissionMsg && tabReadAllowed) {
+    el.qsPermissionText.textContent = state.quickStartPermissionMsg;
+    el.btnQsGrantOrigin.classList.toggle('is-hidden', !state.quickStartPendingOrigin);
+    if (state.quickStartPendingOrigin) {
+      try {
+        const host = new URL(state.quickStartPendingOrigin).hostname;
+        el.btnQsGrantOrigin.textContent = `Allow ${host}`;
+      } catch {
+        el.btnQsGrantOrigin.textContent = 'Allow This Site Once';
+      }
+    }
+    el.qsPermissionBox.classList.remove('is-hidden');
+  } else {
+    el.qsPermissionBox.classList.add('is-hidden');
+  }
+
+  el.qsPasteDrawer.classList.toggle('is-hidden', !state.quickStartPasteOpen);
+
+  const snap = state.quickStartSnapshot;
+  if (!snap) {
+    el.qsPrefillBanner.classList.add('is-hidden');
+    return;
+  }
+
+  const originLabel =
+    snap.source === 'clipboard'
+      ? 'Smart Paste'
+      : snap.source === 'selection'
+        ? `selection on ${snap.host || snap.psaLabel}`
+        : snap.host || snap.psaLabel;
+  el.qsPrefillSummary.textContent = `Pre-filled from ${originLabel} — review before sending`;
+
+  if (snap.redactedCount > 0) {
+    el.qsRedactionPill.textContent = `🛡 ${snap.redactedCount} sensitive ID${snap.redactedCount === 1 ? '' : 's'} stripped locally (APP 9)`;
+    el.qsRedactionPill.classList.remove('is-hidden');
+  } else {
+    el.qsRedactionPill.classList.add('is-hidden');
+  }
+
+  el.qsAltChips.replaceChildren();
+  const hasAlts = snap.alternateEmails.length > 0 || snap.alternatePhones.length > 0;
+  el.qsAltChips.classList.toggle('is-hidden', !hasAlts);
+  for (const email of snap.alternateEmails) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'v23x-qs-chip';
+    chip.textContent = `Use ${email}`;
+    chip.addEventListener('click', () => {
+      el.inputCallerEmail.value = email;
+      setNotice(`Caller email set to ${email}.`);
+    });
+    el.qsAltChips.appendChild(chip);
+  }
+  for (const phone of snap.alternatePhones) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'v23x-qs-chip';
+    chip.textContent = `Use ${phone}`;
+    chip.addEventListener('click', () => {
+      el.inputCallerMobile.value = phone;
+      setNotice(`Caller mobile set to ${phone}.`);
+    });
+    el.qsAltChips.appendChild(chip);
+  }
+  el.qsPrefillBanner.classList.remove('is-hidden');
+}
+
+function applyQuickStartSnapshot(snapshot: QuickStartSnapshot): void {
+  state.quickStartSnapshot = snapshot;
+  state.quickStartPasteOpen = false;
+  state.quickStartPermissionMsg = null;
+  state.quickStartPendingOrigin = null;
+  state.manualTicketId = null;
+  state.activeTab = 'ticket';
+  state.activeRequest = null;
+
+  if (snapshot.ticketRef) {
+    el.inputExternalRef.value = snapshot.ticketRef;
+  }
+  if (snapshot.callerName) {
+    el.inputCallerName.value = snapshot.callerName;
+  }
+  if (snapshot.callerEmail) {
+    el.inputCallerEmail.value = snapshot.callerEmail;
+  }
+  if (snapshot.callerMobile) {
+    el.inputCallerMobile.value = snapshot.callerMobile;
+  }
+
+  const refSuffix = snapshot.ticketRef ? ` (${snapshot.ticketRef})` : '';
+  if (snapshot.ticketSubject) {
+    el.inputActionSummary.value = `Verify caller${refSuffix}: ${snapshot.ticketSubject.slice(0, 100)}`;
+  } else if (snapshot.ticketRef) {
+    el.inputActionSummary.value = `Verify caller identity — ${snapshot.psaLabel} ${snapshot.ticketRef}`;
+  } else if (!el.inputActionSummary.value.trim()) {
+    el.inputActionSummary.value = `Verify caller identity — ${snapshot.psaLabel}`;
+  }
+
+  const extractedFields = [
+    snapshot.callerName ? 'name' : null,
+    snapshot.callerEmail ? 'email' : null,
+    snapshot.callerMobile ? 'phone' : null,
+    snapshot.ticketRef ? 'ticket ref' : null,
+  ].filter(Boolean);
+
+  setError(null);
+  setNotice(
+    extractedFields.length > 0
+      ? `Quick Start pre-filled ${extractedFields.join(', ')} from ${snapshot.psaLabel}. Review before generating code.`
+      : `Quick Start connected to ${snapshot.psaLabel}. Enter or paste caller details below.`,
+  );
+  render();
+}
+
+async function triggerQuickStartTabRead(): Promise<void> {
+  if (!state.config.allowQuickStartTabRead) {
+    setError('Quick Start tab reading is disabled by your IT policy.');
+    return;
+  }
+  el.btnQsReadTab.disabled = true;
+  setError(null);
+  try {
+    const res = (await chrome.runtime.sendMessage({
+      type: 'v23:read_active_tab_quick_start',
+    })) as QuickStartReadResponse | undefined;
+
+    if (!res) {
+      setError('Extension background worker did not respond. Try again.');
+      return;
+    }
+    if (res.ok) {
+      applyQuickStartSnapshot(res.snapshot);
+      return;
+    }
+    if (res.code === 'needs_host_permission') {
+      state.quickStartPermissionMsg = res.error;
+      state.quickStartPendingOrigin = res.origin ?? null;
+      render();
+      return;
+    }
+    setError(res.error);
+  } catch (err) {
+    setError(err instanceof Error ? err.message : 'Unable to read active tab.');
+  } finally {
+    el.btnQsReadTab.disabled = false;
+  }
+}
+
+el.btnQsReadTab.addEventListener('click', () => {
+  void triggerQuickStartTabRead();
+});
+
+el.btnQsGrantOrigin.addEventListener('click', () => {
+  const origin = state.quickStartPendingOrigin;
+  if (!origin) return;
+  el.btnQsGrantOrigin.disabled = true;
+  void (async () => {
+    try {
+      const granted = await requestQuickStartHostPermission(origin);
+      if (granted) {
+        state.quickStartPermissionMsg = null;
+        state.quickStartPendingOrigin = null;
+        await triggerQuickStartTabRead();
+      } else {
+        setError(`Site access was declined for ${origin}. Use Alt+Shift+V, Right-click, or Smart Paste instead.`);
+      }
+    } finally {
+      el.btnQsGrantOrigin.disabled = false;
+    }
+  })();
+});
+
+el.btnQsDismissPerm.addEventListener('click', () => {
+  state.quickStartPermissionMsg = null;
+  state.quickStartPendingOrigin = null;
+  render();
+});
+
+el.btnQsSmartPaste.addEventListener('click', () => {
+  state.quickStartPasteOpen = !state.quickStartPasteOpen;
+  render();
+  if (state.quickStartPasteOpen) {
+    el.inputQsPaste.focus();
+  }
+});
+
+el.btnQsCancelPaste.addEventListener('click', () => {
+  state.quickStartPasteOpen = false;
+  el.inputQsPaste.value = '';
+  render();
+});
+
+el.btnQsApplyPaste.addEventListener('click', () => {
+  const raw = el.inputQsPaste.value.trim();
+  if (!raw) {
+    setError('Paste ticket text, a caller signature, or contact details first.');
+    return;
+  }
+  const snapshot = parseQuickStartFromClipboardText(raw, {
+    excludeEmail: state.actorUser?.email || state.config.userEmail,
+  });
+  el.inputQsPaste.value = '';
+  applyQuickStartSnapshot(snapshot);
+});
+
+el.btnQsClear.addEventListener('click', () => {
+  state.quickStartSnapshot = null;
+  el.inputExternalRef.value = '';
+  el.inputCallerName.value = '';
+  el.inputCallerEmail.value = '';
+  el.inputCallerMobile.value = '';
+  setNotice('Cleared Quick Start pre-fill.');
+  render();
+});
+
 // Listen for real-time tab updates from background.ts
 chrome.runtime.onMessage.addListener((rawMessage) => {
   const msg = rawMessage as Partial<ExtensionMessage> | null;
   if (msg?.type === 'v23:active_ticket_changed' && msg.context) {
     handleIncomingTabContext(msg.context);
+  }
+  if (msg?.type === 'v23:quick_start_captured' && msg.snapshot) {
+    applyQuickStartSnapshot(msg.snapshot);
   }
 });
 
@@ -3098,12 +3398,19 @@ async function bootstrap(): Promise<void> {
   await hydrateExtensionCorrelationId();
   renderCorrelationTrace();
   state.config = await loadExtensionConfig();
+  let pendingQuickStart: QuickStartSnapshot | null = null;
   try {
     const res = (await chrome.runtime.sendMessage({
       type: 'v23:get_active_ticket',
     })) as { ok?: boolean; context?: PsaDetectedContext } | undefined;
     if (res?.context) {
       state.detectedContext = res.context;
+    }
+    const qsRes = (await chrome.runtime.sendMessage({
+      type: 'v23:get_pending_quick_start',
+    })) as { ok?: boolean; snapshot?: QuickStartSnapshot | null } | undefined;
+    if (qsRes?.snapshot) {
+      pendingQuickStart = qsRes.snapshot;
     }
   } catch {
     // Service worker may still be waking; fallback until next tab event.
@@ -3112,6 +3419,9 @@ async function bootstrap(): Promise<void> {
   render();
   if (hasConfiguredAuth(state.config)) {
     await refreshPodContext({ initialLoad: true });
+    if (pendingQuickStart && !getEffectiveTicketId()) {
+      applyQuickStartSnapshot(pendingQuickStart);
+    }
   }
 }
 
