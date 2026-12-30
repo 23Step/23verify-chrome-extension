@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>23Verify™ Chrome Extension — E2E Visual Verification</title>
+    <style>
+      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 24px; background: #f8fafc; color: #0f172a; }
+      h1 { margin: 0 0 6px; font-size: 22px; }
+      .sub { margin: 0 0 24px; color: #475569; font-size: 14px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+      .card { margin: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(15,23,42,0.06); }
+      figcaption { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; }
+      .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; border-radius: 999px; padding: 2px 8px; margin-right: 6px; }
+      figcaption p { margin: 6px 0 0; font-size: 12.5px; color: #475569; line-height: 1.4; }
+      img { display: block; width: 100%; height: auto; background: #f1f5f9; }
+    </style>
+  </head>
+  <body>
+    <h1>23Verify™ PSA Side Panel — E2E Visual Verification</h1>
+    <p class="sub">Captured automatically from real headless Chromium running the unpacked Manifest V3 extension (11 verified checkpoints).</p>
+    <section class="grid">
+      <figure class="card">
+        <figcaption>
+          <span class="badge">Step 01</span>
+          <strong>1-Click OAuth2 Onboarding</strong>
+          <p>Unauthenticated Side Panel renders Sign in with 23Verify™ (zero static pod tokens).</p>
+        </figcaption>
+        <a href="./01-onboarding-sign-in.png" target="_blank" rel="noopener">
+          <img src="./01-onboarding-sign-in.png" alt="1-Click OAuth2 Onboarding" loading="lazy" />
+        </a>
+      </figure>
+      <figure class="card">
+        <figcaption>
+          <span class="badge">Step 02</span>
+          <strong>Syncro Ticket Auto-Fill (#3055)</strong>
+          <p>Fetched caller name, email, mobile &amp; company via encrypted Syncro connector.</p>
+        </figcaption>
+        <a href="./02-syncro-ticket-composer.png" target="_blank" rel="noopener">
+          <img src="./02-syncro-ticket-composer.png" alt="Syncro Ticket Auto-Fill (#3055)" loading="lazy" />
+        </a>
+      </figure>
+      <figure class="card">
+        <figcaption>
+          <span class="badge">Step 03</span>
+          <strong>Zero-Phishing Spoken Code (Pending)</strong>
+          <p>Generated K7M-9P2 with NATO phonetics and zero-link anti-phishing copy/dispatch controls.</p>
+        </figcaption>
+        <a href="./03-spoken-code-pending.png" target="_blank" rel="noopener">
+          <img src="./03-spoken-code-pending.png" alt="Zero-Phishing Spoken Code (Pending)" loading="lazy" />
+        </a>
+      </figure>
+      <figure class="card">
+        <figcaption>
+          <span class="badge">Step 04</span>
+          <strong>Verified Receipt &amp; Private Ticket Note</strong>
+          <p>Polled live completion with SHA-256 compliance receipt and private Syncro note status.</p>
+        </figcaption>
+        <a href="./04-verified-receipt.png" target="_blank" rel="noopener">
+          <img src="./04-verified-receipt.png" alt="Verified Receipt &amp; Private Ticket Note" loading="lazy" />
+        </a>
+      </figure>
+      <figure class="card">
+        <figcaption>
+          <span class="badge">Step 05</span>
+          <strong>APRA BSB Screener (Verified ADI)</strong>
+          <p>062-000 passively verified as Commonwealth Bank of Australia (APRA-regulated ADI).</p>
+        </figcaption>
+        <a href="./05-bsb-screener-adi.png" target="_blank" rel="noopener">
+          <img src="./05-bsb-screener-adi.png" alt="APRA BSB Screener (Verified ADI)" loading="lazy" />
+        </a>
+      </figure>
+      <figure class="card">
+        <figcaption>
+          <span class="badge">Step 06</span>
+          <strong>APRA BSB Screener (Non-ADI Blocked)</strong>
+          <p>802-985 flagged with Non-ADI Wallet Warning before payment details are confirmed.</p>
+        </figcaption>
+        <a href="./06-bsb-screener-blocked.png" target="_blank" rel="noopener">
+          <img src="./06-bsb-screener-blocked.png" alt="APRA BSB Screener (Non-ADI Blocked)" loading="lazy" />
+        </a>
+      </figure>
+      <figure class="card">
+        <figcaption>
+          <span class="badge">Step 07</span>
+          <strong>Verify Patient / Medicare (RACGP CG2)</strong>
+          <p>Formats &amp; validates Australian Medicare card numbers while enforcing Standard/Strong ID.</p>
+        </figcaption>
+        <a href="./07-patient-medicare-racgp.png" target="_blank" rel="noopener">
+          <img src="./07-patient-medicare-racgp.png" alt="Verify Patient / Medicare (RACGP CG2)" loading="lazy" />
+        </a>
+      </figure>
+      <figure class="card">
+        <figcaption>
+          <span class="badge">Step 08</span>
+          <strong>Verification History Tab</strong>
+          <p>Displays verified (K7M-9P2) and cancelled (R2T-4W8) checks with status filters.</p>
+        </figcaption>
+        <a href="./08-history-tab.png" target="_blank" rel="noopener">
+          <img src="./08-history-tab.png" alt="Verification History Tab" loading="lazy" />
+        </a>
+      </figure>
+      <figure class="card">
+        <figcaption>
+          <span class="badge">Step 09</span>
+          <strong>Bug Tracking Trace Popover</strong>
+          <p>Exposes extension version (v1.2.0), 6-char Correlation ID, and last server Request ID.</p>
+        </figcaption>
+        <a href="./09-bug-trace-popover.png" target="_blank" rel="noopener">
+          <img src="./09-bug-trace-popover.png" alt="Bug Tracking Trace Popover" loading="lazy" />
+        </a>
+      </figure>
+      <figure class="card">
+        <figcaption>
+          <span class="badge">Step 10</span>
+          <strong>Quick Start Pre-fill (SuperOps + APP 9 Redaction)</strong>
+          <p>Click-only tab read extracted Sarah Jenkins &amp; SUP-8421 while stripping TFN/Medicare/password locally.</p>
+        </figcaption>
+        <a href="./10-quick-start-superops-prefill.png" target="_blank" rel="noopener">
+          <img src="./10-quick-start-superops-prefill.png" alt="Quick Start Pre-fill (SuperOps + APP 9 Redaction)" loading="lazy" />
+        </a>
+      </figure>
+      <figure class="card">
+        <figcaption>
+          <span class="badge">Step 11</span>
+          <strong>Quick Start Smart Paste (Zero Permissions)</strong>
+          <p>Pasted ticket signature extracted David Chen &amp; INC0049210 locally with TFN redacted (APP 9).</p>
+        </figcaption>
+        <a href="./11-quick-start-smart-paste.png" target="_blank" rel="noopener">
+          <img src="./11-quick-start-smart-paste.png" alt="Quick Start Smart Paste (Zero Permissions)" loading="lazy" />
+        </a>
+      </figure>
+    </section>
+  </body>
+</html>
