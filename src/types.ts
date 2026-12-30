@@ -109,11 +109,79 @@ export interface ExtensionConfig {
   extensionToken: string;
   userDisplayName: string;
   userEmail: string;
+  allowQuickStartTabRead: boolean;
   managedFields: {
     appOrigin: boolean;
     orgSlug: boolean;
+    allowQuickStartTabRead: boolean;
   };
 }
+
+export type QuickStartPsaHintId =
+  | 'syncro'
+  | 'atera'
+  | 'halopsa'
+  | 'autotask'
+  | 'connectwise'
+  | 'kaseya_bms'
+  | 'superops'
+  | 'gorelo'
+  | 'ninjaone'
+  | 'zendesk'
+  | 'freshservice'
+  | 'jira_sm'
+  | 'servicenow'
+  | 'generic';
+
+export type QuickStartConfidence = 'high' | 'medium' | 'low';
+
+export interface QuickStartLabeledField {
+  label: string;
+  value: string;
+}
+
+export interface QuickStartRawPageInput {
+  url: string;
+  title: string;
+  selectionText: string;
+  mailtoLinks: string[];
+  telLinks: string[];
+  labeledFields: QuickStartLabeledField[];
+  visibleText: string;
+  inTabRedactedCount: number;
+}
+
+export interface QuickStartSnapshot {
+  source: 'selection' | 'active_tab' | 'clipboard';
+  host: string;
+  psaId: QuickStartPsaHintId;
+  psaLabel: string;
+  ticketRef: string | null;
+  ticketSubject: string | null;
+  callerName: string | null;
+  callerEmail: string | null;
+  callerMobile: string | null;
+  companyName: string | null;
+  alternateEmails: string[];
+  alternatePhones: string[];
+  redactedCount: number;
+  confidence: QuickStartConfidence;
+  capturedAt: string;
+}
+
+export type QuickStartReadResponse =
+  | { ok: true; snapshot: QuickStartSnapshot }
+  | {
+      ok: false;
+      error: string;
+      code:
+        | 'policy_disabled'
+        | 'no_web_tab'
+        | 'restricted_url'
+        | 'needs_host_permission'
+        | 'capture_failed';
+      origin?: string | null;
+    };
 
 export interface PodActorUser {
   id: string;
@@ -321,4 +389,7 @@ export interface CancelPodRequestResponse {
 
 export type ExtensionMessage =
   | { type: 'v23:get_active_ticket' }
-  | { type: 'v23:active_ticket_changed'; context: PsaDetectedContext };
+  | { type: 'v23:active_ticket_changed'; context: PsaDetectedContext }
+  | { type: 'v23:read_active_tab_quick_start' }
+  | { type: 'v23:get_pending_quick_start' }
+  | { type: 'v23:quick_start_captured'; snapshot: QuickStartSnapshot };

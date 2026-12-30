@@ -8,9 +8,10 @@ Zero-phishing spoken-code caller, Australian BSB, high-risk action, and RACGP CG
 ## Security & Least-Privilege Architecture
 
 - **Manifest V3 Side Panel (`chrome.sidePanel`, Chrome 116+ / Edge 116+)** — stays docked beside PSA tickets and auto-follows ticket navigation (`/tickets/<id>`).
-- **Zero DOM scraping & zero content scripts** — never injects code into PSA pages and never touches PSA session cookies.
-- **No `"tabs"` permission and no `<all_urls>`** — production Chrome Web Store / Edge Add-ons builds request only `https://www.23verify.com.au/*` and `https://*.syncromsp.com/*`. Non-PSA tabs are completely invisible to the extension.
-- **Secret-free Enterprise Managed Storage (`managed-schema.json`)** — push `orgSlug` and `appOrigin` silently across technician fleets via Microsoft Intune, Chrome Enterprise, or Microsoft Edge Group Policy with **zero static secrets** in MDM/Registry policies.
+- **Zero DOM scraping on Syncro MSP** — never injects persistent content scripts or touches PSA session cookies.
+- **Clean-Room Quick Start for any web PSA / CRM** — optional user-triggered **Read Tab** (`Alt+Shift+V`, right-click context menu, or per-host one-time opt-in) plus zero-permission **Smart Paste**, protected by an in-browser **APP 3 / APP 9 / APP 11 redaction firewall** (strips TFNs, Medicare numbers, payment cards, and password fields before leaving the tab).
+- **No `"tabs"` permission and no `<all_urls>` in required permissions** — required `host_permissions` stay strictly limited to `https://www.23verify.com.au/*` and `https://*.syncromsp.com/*`.
+- **Enterprise Managed Storage (`managed-schema.json`)** — push `orgSlug`, `appOrigin`, and optional `allowQuickStartTabRead: false` kill-switch silently across technician fleets via Microsoft Intune, Chrome Enterprise, or Edge Group Policy with **zero static secrets**.
 - **Revocable per-technician OAuth2 sessions (`chrome.storage.local`)** — technicians sign in once via 23Pass™ Passkey, Google, Microsoft, or Enterprise SSO; tokens never touch `storage.sync` and revoke immediately on sign-out or SCIM/Team offboarding.
 - **Zero remote scripts & zero extension analytics** — all JS is compiled directly from TypeScript (`src/*.ts`) with no obfuscation and no telemetry scripts.
 
@@ -34,7 +35,8 @@ Deploy silently via `ExtensionInstallForcelist` and push Managed Storage policy 
 ```json
 {
   "appOrigin": "https://www.23verify.com.au",
-  "orgSlug": "your-msp-slug"
+  "orgSlug": "your-msp-slug",
+  "allowQuickStartTabRead": true
 }
 ```
 
@@ -63,9 +65,9 @@ npm run pack
 
 ## Roadmap
 
-- **Phase A (Current — v1.1.0):** Standalone OSS repo, Chrome Web Store & Edge Add-ons hardened production bundle, full unit + Chromium Playwright E2E regression CI for Syncro MSP.
-- **Phase C (Next):** Clean-room, click-only Quick Start mode for unconnected PSAs & web apps (with in-browser APP 3/9 redaction firewall and Intune kill-switch).
-- **Phase B (Incremental):** Native URL-only adapters for Atera, HaloPSA, Datto Autotask, ConnectWise PSA, and additional MSP PSAs as each integration is validated end-to-end.
+- **Phase A (Shipped — v1.1.0):** Standalone OSS repo, Chrome Web Store & Edge Add-ons hardened production bundle, full unit + Chromium Playwright E2E regression CI with inline visual PR galleries.
+- **Phase C (Current — v1.2.0):** Clean-room, click-only **Quick Start** mode for unconnected PSAs & web apps (SuperOps, Kaseya BMS, Gorelo, NinjaOne, Zendesk, Freshservice, Jira SM, ServiceNow, generic CRMs) with in-browser APP 9 redaction firewall, zero-permission Smart Paste, and Intune `allowQuickStartTabRead` kill-switch.
+- **Phase B (Incremental):** Native URL-only adapters + encrypted server connectors for Atera, HaloPSA, Datto Autotask, ConnectWise PSA, and additional MSP PSAs as each integration is validated end-to-end.
 
 ## Trademarks & Non-Affiliation
 

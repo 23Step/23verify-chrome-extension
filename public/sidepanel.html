@@ -41,7 +41,7 @@
             <div class="v23x-wordmark">
               <span class="v23x-wordmark-num">23</span><span class="v23x-wordmark-name">Verify</span>
               <span class="v23x-region-pill">AU</span>
-              <span class="v23x-psa-pill">Syncro</span>
+              <span id="header-psa-pill" class="v23x-psa-pill">Syncro</span>
             </div>
             <div class="v23x-brand-sub-row">
               <div id="cid-wrap" class="v23x-cid-wrap">
@@ -309,9 +309,10 @@
           </div>
 
           <div class="v23x-privacy-note">
-            <strong>Zero DOM Scraping:</strong> Never injects scripts into Syncro pages and cannot
-            read URLs outside <code>*.syncromsp.com</code>. Ticket context &amp; lifecycle actions
-            run through your encrypted Syncro API connector.
+            <strong>Least-Privilege Privacy:</strong> Zero DOM scraping on Syncro MSP (URL-only
+            ticket IDs via encrypted API connector). Optional <strong>Quick Start</strong> tab
+            reading runs strictly on explicit click / <code>Alt+Shift+V</code> / right-click with
+            in-browser APP 9 redaction — raw page text never leaves your browser.
           </div>
         </section>
 
@@ -392,6 +393,76 @@
 
             <div id="lifecycle-strip" class="v23x-lifecycle-strip is-hidden"></div>
             <div id="ticket-warning" class="v23x-alert v23x-alert-amber is-hidden" style="margin-top: 8px"></div>
+
+            <!-- Phase C: Clean-Room Quick Start Bar (Any Web PSA / CRM) -->
+            <div id="qs-bar" class="v23x-qs-bar">
+              <div class="v23x-qs-head">
+                <div class="v23x-qs-title-wrap">
+                  <span class="v23x-qs-badge">Quick Start</span>
+                  <span id="qs-hint-text" class="v23x-qs-hint">Any PSA / CRM · Click-only</span>
+                </div>
+                <div class="v23x-qs-actions">
+                  <button
+                    id="btn-qs-read-tab"
+                    type="button"
+                    class="v23x-btn v23x-btn-xs v23x-btn-orange"
+                    title="Read caller & ticket details from the active tab (or press Alt+Shift+V)"
+                  >
+                    Read Tab
+                  </button>
+                  <button
+                    id="btn-qs-smart-paste"
+                    type="button"
+                    class="v23x-btn v23x-btn-xs"
+                    title="Paste copied ticket or email signature text (zero tab permissions)"
+                  >
+                    Smart Paste
+                  </button>
+                </div>
+              </div>
+
+              <div id="qs-policy-disabled" class="v23x-qs-policy-note is-hidden">
+                Tab reading disabled by IT policy (Managed Storage). Smart Paste &amp; manual entry remain available.
+              </div>
+
+              <div id="qs-permission-box" class="v23x-qs-perm-box is-hidden">
+                <div id="qs-permission-text" class="v23x-qs-perm-text"></div>
+                <div class="v23x-qs-perm-actions">
+                  <button id="btn-qs-grant-origin" type="button" class="v23x-btn v23x-btn-xs v23x-btn-orange is-hidden">
+                    Allow This Site Once
+                  </button>
+                  <button id="btn-qs-dismiss-perm" type="button" class="v23x-btn v23x-btn-xs">
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+
+              <div id="qs-paste-drawer" class="v23x-qs-paste-drawer is-hidden">
+                <textarea
+                  id="input-qs-paste"
+                  class="v23x-input v23x-qs-textarea"
+                  rows="3"
+                  placeholder="Paste ticket header, caller signature, or CRM contact block — extracts name, email, AU mobile & ref locally (APP 9 redacted)…"
+                ></textarea>
+                <div class="v23x-qs-paste-actions">
+                  <button id="btn-qs-apply-paste" type="button" class="v23x-btn v23x-btn-xs v23x-btn-orange">
+                    Extract &amp; Pre-fill
+                  </button>
+                  <button id="btn-qs-cancel-paste" type="button" class="v23x-btn v23x-btn-xs">
+                    Cancel
+                  </button>
+                </div>
+              </div>
+
+              <div id="qs-prefill-banner" class="v23x-qs-prefill is-hidden">
+                <div class="v23x-qs-prefill-top">
+                  <span id="qs-prefill-summary" class="v23x-qs-prefill-summary"></span>
+                  <button id="btn-qs-clear" type="button" class="v23x-text-link">Clear</button>
+                </div>
+                <div id="qs-redaction-pill" class="v23x-qs-redaction is-hidden"></div>
+                <div id="qs-alt-chips" class="v23x-qs-chips is-hidden"></div>
+              </div>
+            </div>
           </section>
 
           <!-- Multi-Verify Switcher for the Active Syncro Ticket -->
@@ -467,6 +538,16 @@
                   type="text"
                   required
                   placeholder="Verify caller before resetting Microsoft 365 MFA"
+                />
+              </label>
+
+              <label id="field-external-ref" class="v23x-field is-hidden">
+                <span class="v23x-label">Ticket / Case Reference (Quick Start)</span>
+                <input
+                  id="input-external-ref"
+                  class="v23x-input v23x-mono"
+                  type="text"
+                  placeholder="e.g. SUP-8421, BMS-44102, INC0012345"
                 />
               </label>
 

@@ -1,7 +1,7 @@
 {
   "name": "@23verify/chrome-extension",
-  "version": "1.1.0",
-  "description": "23Verify™ Chrome & Edge Side Panel Extension for Syncro MSP (Manifest V3, Zero DOM Scraping)",
+  "version": "1.2.0",
+  "description": "23Verify™ Chrome & Edge Side Panel Extension for Syncro MSP + Clean-Room Quick Start for Any Web PSA (Manifest V3)",
   "license": "Apache-2.0",
   "type": "module",
   "homepage": "https://www.23verify.com.au/docs#psa-pods",

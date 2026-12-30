@@ -10,6 +10,11 @@
       "title": "Organisation Slug",
       "description": "Optional 23Verify organisation slug pre-selected during 1-click technician OAuth2 sign-in and sent with pod requests.",
       "type": "string"
+    },
+    "allowQuickStartTabRead": {
+      "title": "Allow Quick Start Active-Tab Reading",
+      "description": "Set to false via Intune / Chrome Enterprise / Edge Group Policy to disable optional user-triggered Quick Start tab reading fleet-wide while keeping Syncro URL-only and manual/Smart Paste workflows enabled.",
+      "type": "boolean"
     }
   }
 }
