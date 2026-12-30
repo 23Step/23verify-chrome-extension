@@ -1,0 +1,67 @@
+name: CI (Typecheck, Unit, Chromium E2E & Store Package)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ext-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify-and-e2e:
+    name: Build, Unit, Chromium E2E & Pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build unpacked extension
+        run: npm run build
+
+      - name: Run unit, manifest security & store pack tests
+        run: npm test
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run real Chromium MV3 extension E2E suite
+        run: npm run test:e2e
+
+      - name: Pack production Chrome Web Store / Edge Add-ons bundle
+        run: npm run pack
+
+      - name: Upload store zip & SHA-256 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 23verify-chrome-extension-store-bundle
+          path: |
+            dist-zip/*.zip
+            dist-zip/*.sha256
+          retention-days: 14
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e-artifacts
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7

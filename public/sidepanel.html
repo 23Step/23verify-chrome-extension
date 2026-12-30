@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>23Verify™ PSA Side Panel</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <div class="v23x-shell">
+      <!-- Official 23Verify Enterprise Light Top Bar (matches www.23verify.com.au) -->
+      <header class="v23x-navbar">
+        <div class="v23x-brand">
+          <svg
+            class="v23x-logo"
+            width="24"
+            height="24"
+            viewBox="0 0 32 32"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <rect width="32" height="32" rx="8" fill="#111214" />
+            <path
+              d="M16 5.5L25 9.2V15.6C25 21.1 21.1 25.3 16 26.8C10.9 25.3 7 21.1 7 15.6V9.2L16 5.5Z"
+              fill="#F47B25"
+              fill-opacity="0.22"
+              stroke="#F47B25"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M12.2 16.2L14.8 18.8L20.2 13.4"
+              stroke="#FFFFFF"
+              stroke-width="2.3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div class="v23x-brand-stack">
+            <div class="v23x-wordmark">
+              <span class="v23x-wordmark-num">23</span><span class="v23x-wordmark-name">Verify</span>
+              <span class="v23x-region-pill">AU</span>
+              <span class="v23x-psa-pill">Syncro</span>
+            </div>
+            <div class="v23x-brand-sub-row">
+              <div id="cid-wrap" class="v23x-cid-wrap">
+                <button
+                  id="btn-cid-trigger"
+                  type="button"
+                  class="v23x-cid-trigger v23x-mono"
+                  aria-expanded="false"
+                  aria-haspopup="dialog"
+                  aria-controls="cid-popover"
+                  title="Bug tracking correlation ID — click to inspect or copy"
+                >
+                  <span id="cid-trigger-ver" class="v23x-cid-ver">v1.1.0</span>
+                  <span class="v23x-cid-sep" aria-hidden="true">/</span>
+                  <span id="cid-trigger-code" class="v23x-cid-code">------</span>
+                  <svg
+                    class="v23x-cid-chev"
+                    width="9"
+                    height="9"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+
+                <div
+                  id="cid-popover"
+                  class="v23x-cid-popover is-hidden"
+                  role="dialog"
+                  aria-label="Bug tracking trace details"
+                >
+                  <div class="v23x-cid-pop-head">
+                    <div class="v23x-cid-pop-head-copy">
+                      <div class="v23x-cid-pop-kicker v23x-mono">Bug Tracking Trace</div>
+                      <div class="v23x-cid-pop-sub">Share this ID with support</div>
+                    </div>
+                    <div class="v23x-cid-pop-head-right">
+                      <span id="cid-pop-ver" class="v23x-cid-pop-ver v23x-mono">v1.1.0</span>
+                      <button
+                        id="btn-cid-close"
+                        type="button"
+                        class="v23x-cid-pop-close"
+                        aria-label="Close trace details"
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M18 6 6 18" />
+                          <path d="m6 6 12 12" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="v23x-cid-pop-body">
+                    <div class="v23x-cid-pop-box">
+                      <div class="v23x-cid-pop-box-copy">
+                        <div class="v23x-cid-pop-label v23x-mono">Session Correlation ID</div>
+                        <div id="cid-pop-value" class="v23x-cid-pop-value v23x-mono">------</div>
+                      </div>
+                      <button
+                        id="btn-cid-copy-id"
+                        type="button"
+                        class="v23x-cid-pop-copy-btn v23x-mono"
+                      >
+                        Copy ID
+                      </button>
+                    </div>
+
+                    <dl class="v23x-cid-pop-meta v23x-mono">
+                      <div class="v23x-cid-pop-meta-row">
+                        <dt>Host</dt>
+                        <dd id="cid-meta-host">www.23verify.com.au</dd>
+                      </div>
+                      <div class="v23x-cid-pop-meta-row">
+                        <dt>Route</dt>
+                        <dd id="cid-meta-route">/sidepanel/ticket</dd>
+                      </div>
+                      <div class="v23x-cid-pop-meta-row">
+                        <dt>Header</dt>
+                        <dd id="cid-meta-header">X-23Verify-Correlation-Id</dd>
+                      </div>
+                      <div id="cid-meta-req-row" class="v23x-cid-pop-meta-row is-hidden">
+                        <dt>Request ID</dt>
+                        <dd id="cid-meta-req-id"></dd>
+                      </div>
+                    </dl>
+
+                    <button
+                      id="btn-cid-copy-bundle"
+                      type="button"
+                      class="v23x-cid-pop-bundle-btn"
+                    >
+                      Copy Bug Bundle
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="v23x-header-actions">
+          <button
+            id="btn-refresh"
+            type="button"
+            class="v23x-icon-btn"
+            title="Refresh active Syncro ticket context"
+            aria-label="Refresh ticket context"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+          </button>
+          <button
+            id="btn-settings"
+            type="button"
+            class="v23x-icon-btn"
+            title="Connection settings"
+            aria-label="Connection settings"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="v23x-content">
+        <!-- Global Feedback Banners -->
+        <div id="banner-error" class="v23x-alert v23x-alert-red is-hidden" role="alert"></div>
+        <div id="banner-notice" class="v23x-alert v23x-alert-green is-hidden" role="status"></div>
+        <div id="banner-ticket-switch" class="v23x-alert v23x-alert-amber is-hidden">
+          <div class="v23x-switch-row">
+            <span id="ticket-switch-text">Active tab switched to another Syncro ticket.</span>
+            <button id="btn-switch-ticket" type="button" class="v23x-btn v23x-btn-xs v23x-btn-orange">
+              Switch Ticket
+            </button>
+          </div>
+        </div>
+
+        <!-- View 1: Settings / Onboarding (1-Click Sign-In Primary + Managed / Token Fallback) -->
+        <section id="view-settings" class="v23x-card is-hidden">
+          <div class="v23x-eyebrow">CONNECTION SETUP</div>
+          <h1 class="v23x-title">Connect 23Verify™ Side Panel</h1>
+
+          <div id="managed-policy-banner" class="v23x-alert v23x-alert-teal is-hidden">
+            Managed by IT Policy (Intune / Chrome Enterprise). Locked fields cannot be edited locally.
+          </div>
+
+          <!-- Active Signed-In Technician Account Card -->
+          <div id="signed-in-account-box" class="v23x-account-box is-hidden">
+            <div class="v23x-account-head">
+              <div>
+                <div class="v23x-account-label">Signed in with 23Verify™</div>
+                <div id="account-user-name" class="v23x-account-name"></div>
+                <div id="account-user-meta" class="v23x-account-meta"></div>
+              </div>
+              <span class="v23x-kyb-pill">Per-Tech</span>
+            </div>
+            <div class="v23x-btn-row" style="margin-top: 9px">
+              <button id="btn-switch-workspace" type="button" class="v23x-btn v23x-btn-xs v23x-flex-1">
+                Switch Workspace
+              </button>
+              <button id="btn-sign-out" type="button" class="v23x-btn v23x-btn-xs v23x-btn-danger-ghost">
+                Sign Out
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary 1-Click Sign-In Hero -->
+          <div id="signin-primary-box" class="v23x-signin-hero">
+            <p class="v23x-muted">
+              Sign in with your 23Verify technician account — <strong>no token copying required</strong>.
+              Every check is attributed to your account and revocable anytime.
+            </p>
+            <button id="btn-sign-in-verify" type="button" class="v23x-btn v23x-btn-orange v23x-btn-full">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span>Sign in with 23Verify™</span>
+            </button>
+          </div>
+
+          <!-- Live Sign-In Pending Drawer -->
+          <div id="signin-pending-box" class="v23x-signin-pending is-hidden">
+            <div class="v23x-signin-pending-row">
+              <div class="v23x-spinner v23x-spinner-sm" aria-hidden="true"></div>
+              <div>
+                <div class="v23x-signin-pending-title">Waiting for browser sign-in…</div>
+                <div class="v23x-subhint" style="margin-top: 2px">
+                  Approve the connection in the 23Verify tab that just opened.
+                </div>
+              </div>
+            </div>
+            <div class="v23x-btn-row" style="margin-top: 9px">
+              <button id="btn-reopen-signin" type="button" class="v23x-btn v23x-btn-xs v23x-flex-1">
+                Re-open Sign-In Tab
+              </button>
+              <button id="btn-cancel-signin" type="button" class="v23x-btn v23x-btn-xs">
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <div class="v23x-btn-row" style="margin-top: 10px">
+            <button id="btn-cancel-settings" type="button" class="v23x-btn v23x-flex-1 is-hidden">
+              Back to Syncro Ticket
+            </button>
+          </div>
+
+          <div class="v23x-divider"></div>
+
+          <!-- Advanced: Server Environment & Workspace Slug -->
+          <details id="details-server-settings" class="v23x-details">
+            <summary>Advanced: Workspace &amp; Server Origin</summary>
+            <p class="v23x-subhint" style="margin-top: 8px; margin-bottom: 8px">
+              Optional workspace slug and server origin (pre-configured automatically when pushed
+              via Intune / Chrome Enterprise Managed Storage).
+            </p>
+            <form id="form-settings" class="v23x-form">
+              <label class="v23x-field">
+                <span class="v23x-label">Organisation Slug (optional)</span>
+                <input
+                  id="input-org-slug"
+                  class="v23x-input v23x-mono"
+                  type="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="e.g. harbour-msp"
+                />
+              </label>
+
+              <label class="v23x-field">
+                <span class="v23x-label">23Verify Server Origin</span>
+                <input
+                  id="input-app-origin"
+                  class="v23x-input v23x-mono"
+                  type="url"
+                  value="https://www.23verify.com.au"
+                />
+              </label>
+
+              <div class="v23x-btn-row">
+                <button id="btn-save-settings" type="submit" class="v23x-btn v23x-btn-sm v23x-flex-1">
+                  Save Server Settings
+                </button>
+              </div>
+            </form>
+          </details>
+
+          <div class="v23x-divider"></div>
+
+          <div class="v23x-settings-footer">
+            <button id="btn-open-psa-console" type="button" class="v23x-link-btn">
+              Open PSA Ticket Workflows &amp; Lifecycle Rules (/app/psa) ↗
+            </button>
+          </div>
+
+          <div class="v23x-privacy-note">
+            <strong>Zero DOM Scraping:</strong> Never injects scripts into Syncro pages and cannot
+            read URLs outside <code>*.syncromsp.com</code>. Ticket context &amp; lifecycle actions
+            run through your encrypted Syncro API connector.
+          </div>
+        </section>
+
+        <!-- Main Connected Shell -->
+        <main id="view-main" class="is-hidden">
+          <!-- Primary Panel Navigation: Current Ticket vs History -->
+          <nav class="v23x-nav-tabs" role="tablist" aria-label="Side panel view">
+            <button
+              id="tab-ticket"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              class="v23x-nav-tab is-active"
+            >
+              <span>Ticket &amp; Verify</span>
+              <span id="tab-ticket-badge" class="v23x-nav-pill is-hidden"></span>
+            </button>
+            <button
+              id="tab-history"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="v23x-nav-tab"
+            >
+              <span>History</span>
+              <span id="tab-history-pending-badge" class="v23x-nav-pill is-amber is-hidden"></span>
+            </button>
+          </nav>
+
+          <!-- Live Pending Verifications on Other Tickets (Always 1-Click Resumable) -->
+          <section id="banner-other-pending" class="v23x-other-pending is-hidden" aria-label="Active verifications on other tickets">
+            <div class="v23x-other-pending-head">
+              <span id="other-pending-title" class="v23x-other-pending-title">Active in background</span>
+              <button id="btn-view-all-active" type="button" class="v23x-text-link">View all</button>
+            </div>
+            <div id="other-pending-list" class="v23x-other-pending-list"></div>
+          </section>
+
+          <!-- Panel 1: Active Ticket & Verify Workflow -->
+          <div id="panel-ticket">
+          <!-- Branded Org Identity + Active Syncro Ticket Card -->
+          <section class="v23x-ticket-card">
+            <div id="org-ribbon" class="v23x-org-ribbon is-hidden">
+              <div class="v23x-org-left">
+                <img id="org-logo-img" class="v23x-org-logo is-hidden" alt="" />
+                <span id="org-monogram" class="v23x-org-monogram">23</span>
+                <div class="v23x-org-meta">
+                  <div id="org-name-text" class="v23x-org-name"></div>
+                  <div id="org-plan-text" class="v23x-org-plan"></div>
+                </div>
+              </div>
+              <span id="org-kyb-badge" class="v23x-kyb-pill is-hidden">KYB Verified</span>
+            </div>
+
+            <div class="v23x-ticket-bar-top">
+              <div class="v23x-caller-head">
+                <span id="caller-avatar" class="v23x-caller-avatar">SY</span>
+                <div style="min-width: 0">
+                  <div id="ticket-badge" class="v23x-ticket-pill">Waiting for Syncro ticket…</div>
+                  <div id="ticket-company" class="v23x-ticket-sub"></div>
+                </div>
+              </div>
+              <button id="btn-toggle-manual-ticket" type="button" class="v23x-btn v23x-btn-xs">
+                Lookup ID
+              </button>
+            </div>
+
+            <form id="form-manual-ticket" class="v23x-manual-ticket is-hidden">
+              <input
+                id="input-manual-ticket-id"
+                class="v23x-input v23x-mono"
+                type="text"
+                inputmode="numeric"
+                placeholder="Syncro Ticket ID (e.g. 3055)"
+              />
+              <button type="submit" class="v23x-btn v23x-btn-sm v23x-btn-orange">Load</button>
+            </form>
+
+            <div id="lifecycle-strip" class="v23x-lifecycle-strip is-hidden"></div>
+            <div id="ticket-warning" class="v23x-alert v23x-alert-amber is-hidden" style="margin-top: 8px"></div>
+          </section>
+
+          <!-- Multi-Verify Switcher for the Active Syncro Ticket -->
+          <section id="card-ticket-checks" class="v23x-ticket-checks is-hidden" aria-label="Checks on this ticket">
+            <div class="v23x-ticket-checks-head">
+              <div class="v23x-ticket-checks-title-wrap">
+                <span id="ticket-checks-heading" class="v23x-eyebrow" style="margin: 0">CHECKS ON TICKET</span>
+                <span id="ticket-checks-summary" class="v23x-checks-count"></span>
+              </div>
+              <button id="btn-ticket-new-verify" type="button" class="v23x-btn v23x-btn-xs v23x-btn-orange">
+                + New Verify
+              </button>
+            </div>
+            <div id="ticket-checks-list" class="v23x-ticket-checks-list"></div>
+          </section>
+
+          <!-- Loading Card -->
+          <section id="card-loading" class="v23x-card v23x-center is-hidden">
+            <div class="v23x-spinner" aria-hidden="true"></div>
+            <div class="v23x-muted" style="margin-top: 8px; margin-bottom: 0">
+              Loading Syncro ticket context…
+            </div>
+          </section>
+
+          <!-- View 2: Verification Composer -->
+          <section id="card-composer" class="v23x-card is-hidden">
+            <div id="challenge-tabs" class="v23x-kind-tabs" role="tablist" aria-label="Challenge type">
+              <button type="button" class="v23x-kind-btn is-active" data-kind="caller_verify">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+                <span>Verify Caller</span>
+              </button>
+              <button type="button" class="v23x-kind-btn" data-kind="bsb_verify">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="3" y1="22" x2="21" y2="22" />
+                  <line x1="6" y1="18" x2="6" y2="11" />
+                  <line x1="10" y1="18" x2="10" y2="11" />
+                  <line x1="14" y1="18" x2="14" y2="11" />
+                  <line x1="18" y1="18" x2="18" y2="11" />
+                  <polygon points="12 2 20 7 4 7" />
+                </svg>
+                <span>Verify BSB / Bank</span>
+              </button>
+              <button type="button" class="v23x-kind-btn" data-kind="action_approval">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span>Action Approval</span>
+              </button>
+              <button type="button" class="v23x-kind-btn v23x-kind-btn-patient" data-kind="patient_verify">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                  <path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />
+                </svg>
+                <span>Verify Patient</span>
+              </button>
+            </div>
+
+            <div id="challenge-policy-banner" class="v23x-alert v23x-alert-teal is-hidden" style="margin-bottom: 10px"></div>
+            <div id="challenge-empty-banner" class="v23x-alert v23x-alert-amber is-hidden" style="margin-bottom: 10px">
+              No challenges are currently enabled for PSA Pods / Chrome Extension in your
+              organisation’s <strong>Challenges &amp; Policies</strong> settings.
+            </div>
+
+            <form id="form-compose" class="v23x-form">
+              <label id="field-action-summary" class="v23x-field">
+                <span id="label-action-summary" class="v23x-label">Action Summary (Shown to Caller) *</span>
+                <input
+                  id="input-action-summary"
+                  class="v23x-input"
+                  type="text"
+                  required
+                  placeholder="Verify caller before resetting Microsoft 365 MFA"
+                />
+              </label>
+
+              <label id="field-caller-name" class="v23x-field">
+                <span id="label-caller-name" class="v23x-label">Caller / Supplier Label</span>
+                <input
+                  id="input-caller-name"
+                  class="v23x-input"
+                  type="text"
+                  placeholder="Jane Citizen"
+                />
+              </label>
+
+              <div id="row-contact-fields" class="v23x-grid-2">
+                <label id="field-caller-email" class="v23x-field">
+                  <span id="label-caller-email" class="v23x-label">Expected Email</span>
+                  <input
+                    id="input-caller-email"
+                    class="v23x-input"
+                    type="email"
+                    placeholder="caller@client.com.au"
+                  />
+                </label>
+                <label id="field-caller-mobile" class="v23x-field">
+                  <span id="label-caller-mobile" class="v23x-label">AU Mobile</span>
+                  <input
+                    id="input-caller-mobile"
+                    class="v23x-input v23x-mono"
+                    type="tel"
+                    placeholder="0412 345 678"
+                  />
+                </label>
+              </div>
+
+              <!-- BSB Extra Fields + Live Passive APRA Screener -->
+              <div id="bsb-fields" class="v23x-subbox is-hidden">
+                <div class="v23x-grid-2">
+                  <label class="v23x-field">
+                    <span class="v23x-label">Australian BSB *</span>
+                    <input
+                      id="input-bsb"
+                      class="v23x-input v23x-mono"
+                      type="text"
+                      placeholder="062-000"
+                    />
+                  </label>
+                  <label class="v23x-field">
+                    <span class="v23x-label">Account Number</span>
+                    <input
+                      id="input-account-number"
+                      class="v23x-input v23x-mono"
+                      type="text"
+                      placeholder="12345678"
+                    />
+                  </label>
+                </div>
+                <div id="bsb-screen-result" class="v23x-bsb-pill is-hidden"></div>
+                <div class="v23x-grid-2" style="margin-top: 8px">
+                  <label class="v23x-field">
+                    <span class="v23x-label">Account Name</span>
+                    <input
+                      id="input-account-name"
+                      class="v23x-input"
+                      type="text"
+                      placeholder="Acme Supplier Pty Ltd"
+                    />
+                  </label>
+                  <label id="field-bsb-amount" class="v23x-field">
+                    <span id="label-bsb-amount" class="v23x-label">Amount (AUD)</span>
+                    <input
+                      id="input-bsb-amount"
+                      class="v23x-input v23x-mono"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder="48500.00"
+                    />
+                  </label>
+                </div>
+                <label class="v23x-checkbox" style="margin-top: 8px">
+                  <input id="input-lock-bank" type="checkbox" />
+                  <span>
+                    <strong>Lock to recipient’s 23Pass™ bank</strong> (<code>bank:match</code>)
+                    <span id="label-lock-bank-note" class="v23x-inline-muted"></span>
+                  </span>
+                </label>
+                <div id="bsb-lock-hint" class="v23x-subhint">
+                  Supplier/business default: screens BSB &amp; seals bank details into the SHA-256 receipt without requiring the caller’s personal bank to match.
+                </div>
+              </div>
+
+              <!-- Optional AUD Amount & Custom Fields (available on ALL 4 verification modes) -->
+              <div id="action-fields" class="v23x-subbox is-hidden">
+                <label id="field-action-amount" class="v23x-field">
+                  <span id="label-action-amount" class="v23x-label">Amount (AUD) — optional</span>
+                  <input
+                    id="input-action-amount"
+                    class="v23x-input v23x-mono"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="Leave blank for non-financial approvals (IAM, contract)"
+                  />
+                </label>
+
+                <div id="custom-fields-section">
+                  <div class="v23x-custom-head">
+                    <span id="custom-fields-count" class="v23x-eyebrow" style="margin: 0">
+                      CUSTOM FIELDS (0/8)
+                    </span>
+                    <button id="btn-add-custom-field" type="button" class="v23x-btn v23x-btn-xs">
+                      + Add Field
+                    </button>
+                  </div>
+
+                  <div id="custom-field-presets" class="v23x-preset-row">
+                    <button type="button" class="v23x-chip-btn" data-preset-label="Matter / Property">+ Matter / Property</button>
+                    <button type="button" class="v23x-chip-btn" data-preset-label="Payee / Counterparty">+ Payee / Counterparty</button>
+                    <button type="button" class="v23x-chip-btn" data-preset-label="Target System / Role">+ Target System / Role</button>
+                    <button type="button" class="v23x-chip-btn" data-preset-label="Effective Date">+ Effective Date</button>
+                    <button type="button" class="v23x-chip-btn" data-preset-label="Approver Role">+ Approver Role</button>
+                  </div>
+
+                  <div id="custom-fields-list" class="v23x-custom-list"></div>
+
+                  <div id="custom-fields-bank-warn" class="v23x-alert v23x-alert-amber is-hidden" style="margin-top: 8px">
+                    <div class="v23x-switch-row">
+                      <span>Custom labels are display-only and don’t run APRA BSB screening.</span>
+                      <button id="btn-switch-to-bsb" type="button" class="v23x-btn v23x-btn-xs">
+                        Switch to BSB
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="v23x-subhint">
+                    Shown to the caller before verification and sealed into the SHA-256 compliance receipt. Do not enter passwords or raw ID numbers.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Verify Patient / Australian Medicare Card (RACGP 6th Ed. CG2 · APP 9) -->
+              <div id="patient-fields" class="v23x-clinical-box is-hidden">
+                <div class="v23x-clinical-head">
+                  <div class="v23x-clinical-title">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                      <path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />
+                    </svg>
+                    <span>Patient &amp; AU Medicare Card</span>
+                  </div>
+                  <span class="v23x-clinical-badge v23x-mono">RACGP CG2 · APP 9</span>
+                </div>
+
+                <div class="v23x-subhint" style="margin-top: 0">
+                  Pairs <strong>Australian Medicare Card</strong> verification with <strong>Photo ID + 3D Selfie</strong> (3+ approved patient identifiers) with zero stored card copies.
+                </div>
+
+                <div class="v23x-grid-medicare">
+                  <label class="v23x-field">
+                    <span class="v23x-label-row">
+                      <span class="v23x-label">Medicare Card Number</span>
+                      <span id="badge-medicare-tier" class="v23x-mini-pill is-hidden">Business+ · KYB</span>
+                    </span>
+                    <input
+                      id="input-medicare-number"
+                      class="v23x-input v23x-mono"
+                      type="text"
+                      inputmode="numeric"
+                      placeholder="2428 12344 1"
+                    />
+                  </label>
+                  <label class="v23x-field">
+                    <span class="v23x-label">IRN (1–9)</span>
+                    <input
+                      id="input-medicare-irn"
+                      class="v23x-input v23x-mono"
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="1"
+                      placeholder="1"
+                      disabled
+                    />
+                  </label>
+                </div>
+
+                <div id="medicare-check-banner" class="v23x-bsb-pill is-hidden"></div>
+
+                <label class="v23x-field" style="margin-top: 8px">
+                  <span class="v23x-label-row">
+                    <span id="label-patient-birth" class="v23x-label">Patient Birth Month (YYYY-MM)</span>
+                    <span id="badge-birth-tier" class="v23x-mini-pill is-hidden">Business+ · KYB</span>
+                  </span>
+                  <input
+                    id="input-patient-birth"
+                    class="v23x-input v23x-mono"
+                    type="text"
+                    placeholder="1988-05"
+                  />
+                </label>
+
+                <div id="patient-upgrade-hint" class="v23x-subhint is-hidden">
+                  Medicare Card sighting + Photo ID + 3D Selfie works on all plans (Free+). Upgrade to <strong>Business+ &amp; KYB Verified</strong> to enable blind Yes/No PMS matching.
+                </div>
+              </div>
+
+              <label id="field-strength" class="v23x-field">
+                <span class="v23x-label">23Pass™ Assurance Strength</span>
+                <select id="select-strength" class="v23x-select">
+                  <option id="opt-strength-lite" value="lite">Lite (AU SMS / Passkey)</option>
+                  <option id="opt-strength-standard" value="standard" selected>Standard (Photo ID + 3D Selfie)</option>
+                  <option id="opt-strength-strong" value="strong">Strong 3FA (ID + SMS + APRA Bank)</option>
+                </select>
+              </label>
+
+              <button
+                id="btn-generate-code"
+                type="submit"
+                class="v23x-btn v23x-btn-orange v23x-btn-full"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span id="btn-generate-label">1-Click Generate Spoken Code</span>
+              </button>
+
+              <div id="composer-footnote" class="v23x-footnote">
+                Zero raw caller PII stored in 23Verify
+              </div>
+            </form>
+          </section>
+
+          <!-- View 3: Active Verification + Live Polling + Phonetic + Receipt -->
+          <section id="card-active" class="v23x-card is-hidden">
+            <div id="active-origin-bar" class="v23x-active-origin-bar is-hidden">
+              <button id="btn-active-back" type="button" class="v23x-text-link">← Back</button>
+              <span id="active-origin-ticket" class="v23x-origin-pill v23x-mono"></span>
+            </div>
+
+            <div class="v23x-active-head">
+              <span id="active-status-pill" class="v23x-status-pill is-pending">
+                Waiting for caller…
+              </span>
+              <div class="v23x-btn-row">
+                <button id="btn-cancel-check" type="button" class="v23x-btn v23x-btn-xs v23x-btn-danger-ghost is-hidden">
+                  Cancel
+                </button>
+                <button id="btn-new-check" type="button" class="v23x-btn v23x-btn-xs">
+                  + New Verify
+                </button>
+              </div>
+            </div>
+
+            <div id="active-meta-block" class="v23x-active-meta">
+              <div id="active-summary-text" class="v23x-active-summary"></div>
+              <div id="active-meta-line" class="v23x-active-meta-line"></div>
+            </div>
+
+            <div id="active-code-box" class="v23x-code-box">
+              <div id="code-domain-hint" class="v23x-code-eyebrow">
+                Read to caller → 23verify.com.au
+              </div>
+              <div id="active-short-code" class="v23x-short-code v23x-mono">---</div>
+              <div id="active-phonetic" class="v23x-phonetic"></div>
+              <div id="active-code-actions" class="v23x-btn-row v23x-center-row" style="margin-top: 8px">
+                <button id="btn-copy-code" type="button" class="v23x-btn v23x-btn-sm">
+                  Copy Code
+                </button>
+                <button id="btn-copy-blurb" type="button" class="v23x-btn v23x-btn-sm v23x-btn-orange">
+                  Copy No-Link Blurb
+                </button>
+              </div>
+              <div id="active-blurb-toggle" class="v23x-blurb-toggle">
+                Blurb mode:
+                <button id="btn-mode-zerolink" type="button" class="v23x-text-toggle is-active">
+                  Zero-Link
+                </button>
+                ·
+                <button id="btn-mode-standard" type="button" class="v23x-text-toggle">
+                  Standard Link
+                </button>
+              </div>
+            </div>
+
+            <div id="call-script-box" class="v23x-script-box is-hidden">
+              <strong>Call script:</strong>
+              <span id="call-script-text"></span>
+            </div>
+
+            <!-- Bound Custom Approval Labels / Amount / Medicare Summary -->
+            <div id="active-details-strip" class="v23x-active-details is-hidden"></div>
+
+            <!-- Verified Receipt -->
+            <div id="box-verified" class="v23x-receipt-ok is-hidden">
+              <div id="verified-heading" class="v23x-receipt-title">✓ Identity Confirmed</div>
+              <div id="verified-hash" class="v23x-receipt-hash v23x-mono"></div>
+              <div id="verified-note-status" class="v23x-receipt-note-status is-hidden"></div>
+              <div class="v23x-btn-row" style="margin-top: 10px">
+                <button id="btn-copy-receipt" type="button" class="v23x-btn v23x-btn-sm v23x-btn-orange">
+                  Copy Receipt Note
+                </button>
+                <button id="btn-post-note" type="button" class="v23x-btn v23x-btn-sm is-hidden">
+                  Post Note to Syncro
+                </button>
+                <button id="btn-open-history-web" type="button" class="v23x-btn v23x-btn-sm">
+                  Open in 23Verify History ↗
+                </button>
+              </div>
+            </div>
+
+            <!-- Failed / Rejected Alert -->
+            <div id="box-failed" class="v23x-receipt-fail is-hidden">
+              <strong>✕ Caller verification failed or mismatched. Do NOT proceed.</strong>
+            </div>
+
+            <!-- Expired / Cancelled Info Box -->
+            <div id="box-terminal-inactive" class="v23x-receipt-inactive is-hidden">
+              <div id="terminal-inactive-text"></div>
+              <div class="v23x-btn-row" style="margin-top: 8px">
+                <button id="btn-rerun-verify" type="button" class="v23x-btn v23x-btn-sm v23x-btn-orange">
+                  Start New Verification
+                </button>
+              </div>
+            </div>
+
+            <!-- Optional Zero-Link Email / Code-Only SMS Dispatch while Pending -->
+            <div id="box-dispatch" class="v23x-dispatch-section is-hidden">
+              <div class="v23x-btn-row">
+                <button id="btn-toggle-email" type="button" class="v23x-btn v23x-btn-sm v23x-flex-1">
+                  Zero-Link Email
+                </button>
+                <button id="btn-toggle-sms" type="button" class="v23x-btn v23x-btn-sm v23x-flex-1">
+                  Code-Only SMS
+                </button>
+              </div>
+              <div id="dispatch-block-reason" class="v23x-footnote is-hidden" style="margin-top: 6px"></div>
+
+              <form id="form-dispatch-email" class="v23x-dispatch-drawer is-hidden">
+                <div class="v23x-dispatch-hint">
+                  Zero-Link Anti-Phishing mode: strictly no clickable links.
+                </div>
+                <input
+                  id="input-dispatch-email"
+                  class="v23x-input"
+                  type="email"
+                  required
+                  placeholder="caller@client.com.au"
+                />
+                <button id="btn-send-email" type="submit" class="v23x-btn v23x-btn-sm v23x-btn-orange">
+                  Send Zero-Link Email
+                </button>
+              </form>
+
+              <form id="form-dispatch-sms" class="v23x-dispatch-drawer is-hidden">
+                <div class="v23x-dispatch-hint">
+                  Anti-phishing guarantee: strictly code-only SMS, zero clickable links.
+                </div>
+                <input
+                  id="input-dispatch-sms"
+                  class="v23x-input v23x-mono"
+                  type="tel"
+                  required
+                  placeholder="0412 345 678"
+                />
+                <button id="btn-send-sms" type="submit" class="v23x-btn v23x-btn-sm v23x-btn-orange">
+                  Send Code-Only SMS
+                </button>
+              </form>
+            </div>
+          </section>
+          </div>
+
+          <!-- Panel 2: Verification History List -->
+          <section id="panel-history" class="v23x-card is-hidden" aria-label="Verification history">
+            <div class="v23x-history-head">
+              <div>
+                <div class="v23x-eyebrow" style="margin-bottom: 2px">VERIFICATION HISTORY</div>
+                <div id="history-subtitle" class="v23x-subhint" style="margin-top: 0">
+                  Resume pending checks or inspect compliance receipts.
+                </div>
+              </div>
+            </div>
+
+            <div class="v23x-history-search-row">
+              <input
+                id="input-history-search"
+                class="v23x-input"
+                type="search"
+                placeholder="Search code, ticket #, caller, or action…"
+                aria-label="Search verification history"
+              />
+            </div>
+
+            <div id="history-filters" class="v23x-history-filters" role="group" aria-label="Filter history">
+              <button type="button" class="v23x-chip-btn is-selected" data-history-filter="all">
+                All
+              </button>
+              <button type="button" class="v23x-chip-btn" data-history-filter="pending">
+                Pending
+              </button>
+              <button type="button" class="v23x-chip-btn" data-history-filter="verified">
+                Verified
+              </button>
+              <button
+                id="btn-history-filter-ticket"
+                type="button"
+                class="v23x-chip-btn is-hidden"
+                data-history-filter="ticket"
+              >
+                This Ticket
+              </button>
+            </div>
+
+            <div id="history-loading" class="v23x-center is-hidden" style="padding: 18px 8px">
+              <div class="v23x-spinner" aria-hidden="true"></div>
+              <div class="v23x-muted" style="margin-top: 8px; margin-bottom: 0">Loading history…</div>
+            </div>
+
+            <div id="history-empty" class="v23x-history-empty is-hidden">
+              No verifications match this filter yet.
+            </div>
+
+            <div id="history-list" class="v23x-history-list"></div>
+
+            <div id="history-footer" class="v23x-history-footer is-hidden">
+              <span id="history-count-label" class="v23x-subhint" style="margin: 0"></span>
+              <button id="btn-history-load-more" type="button" class="v23x-btn v23x-btn-xs is-hidden">
+                Load More
+              </button>
+            </div>
+
+            <div id="history-retention-note" class="v23x-footnote is-hidden" style="margin-top: 8px"></div>
+          </section>
+        </main>
+      </div>
+
+      <footer class="v23x-footer">
+        <span class="v23x-powered">Powered by <strong>23Pass™</strong></span>
+        <span id="footer-org-badge" class="v23x-mono"></span>
+      </footer>
+    </div>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

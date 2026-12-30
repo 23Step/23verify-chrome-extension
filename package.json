@@ -1,0 +1,34 @@
+{
+  "name": "@23verify/chrome-extension",
+  "version": "1.1.0",
+  "description": "23Verify™ Chrome & Edge Side Panel Extension for Syncro MSP (Manifest V3, Zero DOM Scraping)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "homepage": "https://www.23verify.com.au/docs#psa-pods",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/23Step/23verify-chrome-extension.git"
+  },
+  "bugs": {
+    "url": "https://github.com/23Step/23verify-chrome-extension/issues"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.tests.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "npm run build && playwright test",
+    "pack": "npm run build && node scripts/pack.mjs",
+    "pack:dev": "npm run build && node scripts/pack.mjs --keep-dev-origins",
+    "generate-icons": "node scripts/generate-icons.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

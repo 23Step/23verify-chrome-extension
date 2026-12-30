@@ -1,0 +1,63 @@
+name: Release Store Bundle
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Verify, Pack & Publish GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify tag matches manifest.json and package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          MANIFEST_VER="$(node -p "require('./manifest.json').version")"
+          PKG_VER="$(node -p "require('./package.json').version")"
+          if [ "$TAG_VER" != "$MANIFEST_VER" ] || [ "$TAG_VER" != "$PKG_VER" ]; then
+            echo "Tag v${TAG_VER} does not match manifest.json (${MANIFEST_VER}) / package.json (${PKG_VER})"
+            exit 1
+          fi
+
+      - name: Typecheck, build & unit tests
+        run: |
+          npm run typecheck
+          npm run build
+          npm test
+
+      - name: Install Playwright Chromium & run E2E suite
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+
+      - name: Pack production Chrome Web Store / Edge Add-ons bundle
+        run: npm run pack
+
+      - name: Publish GitHub Release with store zip & SHA-256
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER="$(node -p "require('./manifest.json').version")"
+          ZIP="dist-zip/23verify-chrome-extension-v${VER}.zip"
+          SHA="${ZIP}.sha256"
+          gh release create "v${VER}" "$ZIP" "$SHA" \
+            --title "23Verify™ PSA Side Panel v${VER}" \
+            --generate-notes

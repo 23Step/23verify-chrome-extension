@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "appOrigin": {
+      "title": "23Verify Base Origin",
+      "description": "23Verify server origin (defaults to https://www.23verify.com.au).",
+      "type": "string"
+    },
+    "orgSlug": {
+      "title": "Organisation Slug",
+      "description": "Optional 23Verify organisation slug pre-selected during 1-click technician OAuth2 sign-in and sent with pod requests.",
+      "type": "string"
+    }
+  }
+}
