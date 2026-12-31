@@ -15,7 +15,7 @@ export function normalizeVerifyAppOrigin(raw: string | null | undefined): string
   try {
     const parsed = new URL(trimmed);
     const host = parsed.hostname.toLowerCase();
-    if (parsed.protocol === 'https:' && (host === 'www.23verify.com.au' || host === 'dev.23verify.com.au')) {
+    if (parsed.protocol === 'https:' && (host === 'www.23verify.com.au' || host === 'dev-verify.splitspace.com.au')) {
       return parsed.origin;
     }
     if (

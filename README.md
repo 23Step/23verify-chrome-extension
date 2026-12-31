@@ -59,7 +59,7 @@ npm run pack
 #   dist-zip/23verify-chrome-extension-v1.1.0.zip.sha256
 ```
 
-`npm run pack` automatically strips development/localhost `optional_host_permissions` (`dev.23verify.com.au`, `localhost`, `127.0.0.1`) and OS metadata files (`.DS_Store`) from the production store package while keeping `npm run build` (`dist/`) ready for local development and Playwright E2E testing.
+`npm run pack` automatically strips development/localhost `optional_host_permissions` (`dev-verify.splitspace.com.au`, `localhost`, `127.0.0.1`) and OS metadata files (`.DS_Store`) from the production store package while keeping `npm run build` (`dist/`) ready for local development and Playwright E2E testing.
 
 ## Roadmap
 
