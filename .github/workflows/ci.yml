@@ -47,7 +47,7 @@ jobs:
 
       - name: Upload E2E visual screenshot gallery artifact
         if: always() && hashFiles('e2e-screenshots/manifest.json') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-visual-screenshots
           path: e2e-screenshots/
@@ -143,7 +143,7 @@ jobs:
         run: npm run pack
 
       - name: Upload store zip & SHA-256 artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: 23verify-chrome-extension-store-bundle
           path: |
@@ -153,7 +153,7 @@ jobs:
 
       - name: Upload Playwright report on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-e2e-artifacts
           path: |
