@@ -53,7 +53,8 @@ if (!keepDevOrigins) {
     (origin) =>
       !origin.includes('localhost') &&
       !origin.includes('127.0.0.1') &&
-      !origin.includes('dev.23verify.com.au'),
+      !origin.includes('dev-verify.splitspace.com.au') &&
+      !origin.includes('splitspace.com.au'),
   );
   if (filteredOptional.length > 0) {
     storeManifest.optional_host_permissions = filteredOptional;

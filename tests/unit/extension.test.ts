@@ -168,7 +168,10 @@ describe('23Verify™ Chrome & Edge MV3 Extension — Unit & Security Invariants
     expect(formatSpokenCodePhonetic('K7M-9P2')).toBe('Kilo · 7 · Mike — 9 · Papa · 2');
 
     expect(normalizeVerifyAppOrigin('https://www.23verify.com.au/')).toBe(DEFAULT_VERIFY_ORIGIN);
-    expect(normalizeVerifyAppOrigin('https://dev.23verify.com.au')).toBe('https://dev.23verify.com.au');
+    expect(normalizeVerifyAppOrigin('https://dev-verify.splitspace.com.au')).toBe(
+      'https://dev-verify.splitspace.com.au',
+    );
+    expect(normalizeVerifyAppOrigin('https://dev.23verify.com.au')).toBe(DEFAULT_VERIFY_ORIGIN);
     expect(normalizeVerifyAppOrigin('http://127.0.0.1:5174')).toBe('http://127.0.0.1:5174');
     expect(normalizeVerifyAppOrigin('https://phishing.example.com')).toBe(DEFAULT_VERIFY_ORIGIN);
 

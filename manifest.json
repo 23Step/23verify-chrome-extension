@@ -37,7 +37,7 @@
     "https://*.syncromsp.com/*"
   ],
   "optional_host_permissions": [
-    "https://dev.23verify.com.au/*",
+    "https://dev-verify.splitspace.com.au/*",
     "http://localhost/*",
     "http://127.0.0.1/*"
   ],
